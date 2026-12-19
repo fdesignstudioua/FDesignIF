@@ -1,0 +1,1389 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>FDesign — Івано-Франківськ</title>
+<link rel="icon" type="image/webp" href="app-icon.webp">
+<meta name="theme-color" content="#17191c">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#17191c;--card:#24272b;--ink:#eceae7;--muted:#ff9a3d;--side:#202327;--acc:#ff7a1a;--up:#1f9d55;--down:#d64545}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:grid;grid-template-columns:1fr 3fr;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+aside{background:var(--side);border-right:3px solid var(--acc);padding:18px;overflow:auto}
+h1{font-size:20px}
+#time{font-size:clamp(26px,3.1vw,52px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--acc)}
+.top{display:flex;gap:14px;margin-bottom:12px}
+.crest{position:relative;flex:0 0 27%}
+.crest img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:none}
+.head{flex:1;min-width:0}
+#date{font-size:15px}
+dl div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #ffffff2b}
+dl div.h{display:block;border-top:2px solid var(--acc);margin-top:8px;padding-top:8px;color:var(--acc);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.06em}
+dd{font-weight:600;text-align:right}
+#upd{margin-top:10px;font-size:12px;opacity:.7}
+.brand-link{display:flex;align-items:center;justify-content:center;margin-top:16px;padding:6px 0;text-decoration:none;border-radius:6px;transition:opacity .15s ease}
+.brand-link img{display:block;width:158px;max-width:72%;height:auto}
+.brand-link:hover{opacity:.8}
+.brand-link:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+main{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;min-height:0}
+.col{display:flex;flex-direction:column;gap:8px;min-height:0}
+section{flex:1;min-height:0;background:var(--card);border-radius:6px;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:6px;padding:6px 10px;font-weight:600;border-bottom:2px solid var(--acc)}
+.tools{margin-left:auto;display:flex;gap:6px}
+select,button{background:var(--bg);color:var(--ink);border:1px solid var(--acc);border-radius:4px;font:inherit;font-size:13px;padding:1px 6px;cursor:pointer}
+button:hover{background:var(--acc);color:#111}
+.zoom,.map{flex:1;position:relative;overflow:hidden;min-height:0}
+.zoom #f-quake{position:absolute;top:0;left:0;transform-origin:0 0}
+.zoom iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}
+.body{flex:1;overflow:auto;padding:8px 10px}
+.src{padding:3px 10px;font-size:12px;color:var(--muted)}
+.src a{color:var(--muted)}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:2px 0 6px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-bottom:10px}
+.chip{background:var(--acc);color:#111;border-radius:10px;padding:7px 10px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 6px}
+.chip b{font-size:15px}
+.chip .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.chip .d{font-size:12px;font-weight:700;grid-column:1}
+.chip svg{grid-column:2;justify-self:end}
+.d.u{color:#0b3d1e}.d.n{color:#4a1111}
+dialog{width:92vw;height:90vh;margin:auto;background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:8px;padding:0}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#000b}
+dialog iframe{flex:1;border:0;width:100%}
+.leaflet-container{background:#17191c}
+@media(max-width:900px){body{display:block;height:auto}main{grid-template-columns:1fr}.col{display:block}section{height:340px;margin-bottom:8px}section.compact{height:auto}}
+.signs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.sign{background:var(--acc);color:#111;border:0;border-radius:8px;padding:3px 0;font-weight:700;font-size:11px;cursor:pointer}
+.sign span{display:block;font-size:20px;line-height:1.1;color:#111;font-family:'Segoe UI Symbol','Noto Sans Symbols2','Noto Sans Symbols','DejaVu Sans',sans-serif}
+.sign.on{outline:2px solid #fff}
+.tx{font-size:13px;margin-top:6px;max-height:110px;overflow:auto}
+#dc h3{margin-top:14px;font-size:14px}
+#dc li{margin:0 0 6px 18px}
+#dc .y{color:var(--muted);font-weight:700}
+.ph{position:absolute;inset:0;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
+.ph .sign{padding:8px 16px;font-size:15px}
+.row{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;text-align:left;background:var(--acc);color:#111;border:0;border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px;cursor:pointer}
+.row+.row{margin-top:6px}
+section.one header{border-bottom:0}
+.row:focus-visible,.cal-nav button:focus-visible,.cal-nav input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.transit-link{text-decoration:none;justify-content:space-between}
+.transit-link .ext{font-size:18px}
+.transit-label{display:inline-flex;align-items:center;gap:12px}.transit-label svg{flex:none;display:block}
+.cal-nav{display:flex;align-items:center;flex-wrap:wrap;gap:7px;padding:7px 0 12px;border-bottom:1px solid #ffffff36;margin-bottom:10px}
+.cal-nav button{padding:6px 10px;font-weight:700}
+.cal-nav input{padding:6px 8px;border-radius:5px;background:var(--bg);color:var(--ink);border:1px solid var(--acc);color-scheme:dark;font:inherit}
+.cal-note{font-size:12px;opacity:.82;margin:10px 0}
+
+/* Компактні валютні котирування у вузькому блоці */
+section.fx-section{flex:0 0 155px!important;min-height:155px}
+#fx.fx-compact{overflow:hidden;min-height:0;padding:7px 9px}
+.fx-mini-list{height:100%;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:5px;min-height:0}
+.fx-mini-row{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(94px,30%);align-items:center;gap:7px;background:var(--acc);color:#17191c;border-radius:7px;padding:5px 8px;min-width:0}
+.fx-mini-row b{font-size:15px;letter-spacing:.03em}
+.fx-mini-values{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.13}
+.fx-mini-values strong{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fx-mini-values small{font-size:11px;white-space:nowrap;font-weight:800}
+.fx-mini-row svg{width:100%;height:42px;display:block}
+.fx-mini-row .fx-spark-status{font-size:10px;font-weight:700;text-align:center;opacity:.8;line-height:1.25;color:#111}
+/* Головний екран: лише чорний, білий та помаранчевий, без кольорових трендів. */
+#fx .fx-mini-row .fx-change,
+#fx .fx-mini-row .fx-change.up,
+#fx .fx-mini-row .fx-change.down,
+#fx .fx-mini-row .fx-change.flat{color:#111!important}
+#fx .fx-mini-row svg polyline{stroke:#111!important}
+.fx-change.up{color:#08783d}.fx-change.down{color:#a12222}.fx-change.flat{color:#505050}
+#dc.fx-dialog-content{padding:16px 20px 24px;overflow:auto;min-height:0;font-size:14px}
+.fx-intro{font-size:13px;color:#c3c0bc;margin-bottom:12px}
+.fx-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.fx-summary-item{background:#1b1d20;border:1px solid #ffffff24;border-radius:9px;padding:10px 13px;min-width:0}
+.fx-summary-item span{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.fx-summary-item strong{font-size:21px;font-variant-numeric:tabular-nums;word-break:break-word}
+.fx-summary-item small{display:block;font-size:11px;color:#b8b8b8}
+.fx-feature{background:#1b1d20;border:1px solid #ffffff24;border-radius:10px;padding:12px 16px 6px;margin-bottom:17px}
+.fx-feature-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:6px 18px}
+.fx-feature-top h3{margin:0!important;color:var(--ink)!important;font-size:17px!important;text-transform:none;letter-spacing:0}
+.fx-feature-top p{font-size:12px;color:#bfc1c3}
+.fx-main-value{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums}
+.fx-feature-graph svg{width:100%;height:auto;display:block;max-height:215px;margin-top:8px}
+.fx-axis{display:flex;justify-content:space-between;font-size:11px;color:#b0b4ba;margin:0 5px 7px}
+.fx-group{margin-top:16px}
+.fx-group-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.fx-group-title h3{color:var(--acc)!important;margin:0!important;font-size:16px!important;text-transform:none;letter-spacing:0}
+.fx-group-title span{font-size:12px;color:#c4c3c1}
+.fx-rate-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:8px}
+.fx-rate-card{font-family:inherit;border:1px solid #ffffff29;background:#303338;border-radius:9px;color:var(--ink);padding:10px 11px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:114px;min-width:0;transition:border-color .15s,background .15s}
+.fx-rate-card:hover,.fx-rate-card.is-selected{background:#3b3a36;color:var(--ink);border-color:var(--acc)}
+.fx-rate-card:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.fx-card-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.fx-card-top b{font-size:16px;color:var(--acc)}
+.fx-card-top small{font-size:12px;color:#bbb}
+.fx-rate-card .fx-name{font-size:11px;color:#c3c3c3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}
+.fx-rate-card .fx-price{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}
+.fx-trend-row{display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:12px;font-weight:750}
+.fx-trend-row svg{width:73px;height:24px;flex:none}
+.fx-rate-card .fx-change.up{color:#54d898}.fx-rate-card .fx-change.down{color:#ff7777}.fx-rate-card .fx-change.flat{color:#c7c7c7}
+.fx-disclaimer{margin-top:16px;border-top:1px solid #ffffff26;padding-top:10px;color:#b8b8b8;font-size:12px;line-height:1.6}
+.fx-disclaimer a{color:var(--muted)}
+.fx-placeholder{color:#c4c4c4;background:#1b1d20;border:1px dashed #ffffff36;border-radius:9px;padding:10px 12px}
+@media(max-width:900px){section.fx-section{height:155px!important;min-height:155px!important;flex:none!important}}
+@media(max-width:600px){#dc.fx-dialog-content{padding:10px}.fx-summary{grid-template-columns:1fr}.fx-feature{padding:10px}.fx-rate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-rate-card{padding:8px;min-height:104px}.fx-card-top small{display:none}}
+
+
+
+/* FDesign IF: Android handset layout. No vertical scrolling on the five primary screens. */
+html,body{height:100%;height:100dvh;width:100%;overflow:hidden;overscroll-behavior:none}
+body{display:block;position:relative;font-size:13px;background:var(--bg);-webkit-tap-highlight-color:transparent;touch-action:pan-x}
+:root{--mobile-nav-h:65px;--safe-bottom:env(safe-area-inset-bottom,0px)}
+main{display:block;position:absolute;top:0;left:0;right:0;bottom:calc(var(--mobile-nav-h) + var(--safe-bottom));padding:0;min-height:0;overflow:hidden}
+.mobile-screen{position:absolute!important;inset:0!important;display:none!important;overflow:hidden!important;background:var(--bg);height:100%!important;width:100%!important;margin:0!important;z-index:0}
+.mobile-screen.active-screen{display:flex!important;flex-direction:column!important;z-index:1;animation:mobile-in .16s ease-out}
+@keyframes mobile-in{from{opacity:.72;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+#home-page{bottom:calc(var(--mobile-nav-h) + var(--safe-bottom))!important; height:auto!important; padding:8px 12px 5px!important; border-right:0!important; max-height:none!important;overflow:hidden!important}
+#home-page.active-screen{display:block!important}
+#home-scale{transform-origin:top left;width:100%;overflow:visible}
+#home-page .top{height:90px;margin-bottom:8px;gap:10px}
+#home-page .crest{flex:0 0 77px}
+#home-page h1{font-size:17px;white-space:nowrap}
+#home-page #time{font-size:38px;letter-spacing:-.04em}
+#home-page #date{font-size:12px}
+#home-page dl div:not(.h){padding:3px 0;gap:6px;line-height:1.2}
+#home-page dl div.h{margin-top:5px;padding-top:5px;line-height:1.2;font-size:11px}
+#home-page dd{font-size:12px}
+#home-page dt{font-size:12px}
+#home-page #upd{font-size:10px;margin-top:7px}
+#home-page .brand-link{max-width:112px;min-height:0;max-height:40px;margin:3px auto 0;display:flex;align-items:center;justify-content:center}
+#home-page .brand-link img{width:auto;max-width:100%;max-height:38px;object-fit:contain}
+main .col{gap:5px!important;padding:5px 7px 5px!important;min-height:0!important}
+main .col section{height:auto!important;margin:0!important;min-height:0!important;overflow:hidden!important;flex-shrink:1}
+main .col section header{font-size:12px!important;padding:4px 7px!important;min-height:29px;flex-shrink:0}
+main .col section .src{font-size:9px!important;line-height:1.1;padding:2px 7px}
+main .col section .body{padding:5px 7px;min-height:0;overflow:hidden}
+main .col section .tools{gap:3px!important}
+main .col section .tools button,main .col section .tools select{font-size:10px!important;padding:1px 3px!important;max-width:95px}
+main .col section .row{font-size:12px;min-height:35px!important;padding:5px 9px!important;gap:7px}
+main .col section .row svg{width:19px;height:19px}
+main .col section .signs{gap:3px}
+main .col section .sign{font-size:9px;padding:1px 0;border-radius:6px;min-height:40px}
+main .col section .sign span{font-size:19px}
+main .col section.fx-section{flex:1 1 134px!important;min-height:126px!important;max-height:none!important}
+main .col section.fx-section #fx{padding:4px 7px!important}
+main .col section.fx-section .fx-mini-list{gap:3px}
+main .col section.fx-section .fx-mini-row{grid-template-columns:36px minmax(0,1fr) minmax(70px,37%);gap:5px;padding:3px 6px}
+main .col section.fx-section .fx-mini-row b{font-size:13px}
+main .col section.fx-section .fx-mini-row strong{font-size:14px}
+main .col section.fx-section .fx-mini-row small{font-size:10px}
+main .col section.fx-section svg{height:34px}
+main .col[data-screen="1"] section:nth-child(1){flex:0 0 auto!important}
+main .col[data-screen="1"] section:nth-child(2){flex:0 0 auto!important}
+main .col[data-screen="1"] section:nth-child(3){flex:0 0 155px!important;min-height:145px!important}
+main .col[data-screen="2"] section:nth-child(1){flex:0 0 auto!important;min-height:79px!important}
+main .col[data-screen="2"] section:nth-child(2){flex:1 1 0!important}
+main .col[data-screen="3"] section{flex:1 1 0!important}
+main .col[data-screen="4"] section{flex:1 1 0!important}
+main .col[data-screen="4"] section .zoom{flex:1 1 0!important}
+main .col[data-screen="4"] section .src{flex:0 0 auto}
+/* Prevent old desktop media rules from forcing 340px height at mobile width. */
+#bottom-nav{position:absolute;left:0;right:0;bottom:0;height:calc(var(--mobile-nav-h) + var(--safe-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch;background:#111315;border-top:2px solid var(--acc);padding-bottom:var(--safe-bottom);z-index:10}
+#bottom-nav .nav-item{border:0;border-radius:0;background:transparent;color:#eceae7;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;min-width:0;padding:5px 0;line-height:1;outline-offset:-2px}
+#bottom-nav .nav-item svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+#bottom-nav .nav-item span{font-size:10px;font-weight:650;letter-spacing:-.025em;white-space:nowrap}
+#bottom-nav .nav-item[aria-current="page"]{color:var(--acc);background:#211b16}
+#bottom-nav .nav-item:focus-visible{outline:2px solid var(--acc)}
+.edge-swipe{position:absolute;top:0;bottom:calc(var(--mobile-nav-h) + var(--safe-bottom));width:13px;z-index:4;touch-action:pan-y}
+#edge-swipe-left{left:0}#edge-swipe-right{right:0}
+dialog{width:100dvw!important;max-width:100dvw!important;height:calc(100dvh - var(--safe-bottom))!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;border-width:1px!important;top:0;left:0}
+dialog[open]{display:flex;flex-direction:column}
+dialog header{min-height:44px;padding:7px 9px!important;gap:3px;font-size:12px;flex-shrink:0}
+dialog header .tools{gap:4px}dialog header .tools a{font-size:11px!important}
+dialog .body{padding:10px!important}
+dialog #dc{overflow:auto;overscroll-behavior:contain}
+dialog .fx-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+dialog .fx-summary-item{padding:5px 7px}
+dialog .fx-feature{padding:8px}
+dialog .fx-rate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-height:670px){:root{--mobile-nav-h:58px}#home-page .top{height:78px}#home-page #time{font-size:33px}main .col section .sign{min-height:31px}main .col section .sign span{font-size:17px}main .col section .row{min-height:32px!important}}
+@media(min-width:650px){main .col{padding:8px 10px!important;gap:8px!important}#home-page{padding:12px 18px!important}}
+
+</style>
+</head>
+<body>
+<aside id="home-page" class="mobile-screen active-screen" data-screen="0"><div id="home-scale">
+  <div class="top">
+    <div class="crest"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Coat_of_Arms_of_Ivano-Frankivsk_(UHT).svg" alt="Герб Івано-Франківська" onerror="this.onerror=null;this.src='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEBLAEsAAD/4gxYSUNDX1BST0ZJTEUAAQEAAAxITGlubwIQAABtbnRyUkdCIFhZWiAHzgACAAkABgAxAABhY3NwTVNGVAAAAABJRUMgc1JHQgAAAAAAAAAAAAAAAAAA9tYAAQAAAADTLUhQICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABFjcHJ0AAABUAAAADNkZXNjAAABhAAAAGx3dHB0AAAB8AAAABRia3B0AAACBAAAABRyWFlaAAACGAAAABRnWFlaAAACLAAAABRiWFlaAAACQAAAABRkbW5kAAACVAAAAHBkbWRkAAACxAAAAIh2dWVkAAADTAAAAIZ2aWV3AAAD1AAAACRsdW1pAAAD+AAAABRtZWFzAAAEDAAAACR0ZWNoAAAEMAAAAAxyVFJDAAAEPAAACAxnVFJDAAAEPAAACAxiVFJDAAAEPAAACAx0ZXh0AAAAAENvcHlyaWdodCAoYykgMTk5OCBIZXdsZXR0LVBhY2thcmQgQ29tcGFueQAAZGVzYwAAAAAAAAASc1JHQiBJRUM2MTk2Ni0yLjEAAAAAAAAAAAAAABJzUkdCIElFQzYxOTY2LTIuMQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWFlaIAAAAAAAAPNRAAEAAAABFsxYWVogAAAAAAAAAAAAAAAAAAAAAFhZWiAAAAAAAABvogAAOPUAAAOQWFlaIAAAAAAAAGKZAAC3hQAAGNpYWVogAAAAAAAAJKAAAA+EAAC2z2Rlc2MAAAAAAAAAFklFQyBodHRwOi8vd3d3LmllYy5jaAAAAAAAAAAAAAAAFklFQyBodHRwOi8vd3d3LmllYy5jaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABkZXNjAAAAAAAAAC5JRUMgNjE5NjYtMi4xIERlZmF1bHQgUkdCIGNvbG91ciBzcGFjZSAtIHNSR0IAAAAAAAAAAAAAAC5JRUMgNjE5NjYtMi4xIERlZmF1bHQgUkdCIGNvbG91ciBzcGFjZSAtIHNSR0IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZGVzYwAAAAAAAAAsUmVmZXJlbmNlIFZpZXdpbmcgQ29uZGl0aW9uIGluIElFQzYxOTY2LTIuMQAAAAAAAAAAAAAALFJlZmVyZW5jZSBWaWV3aW5nIENvbmRpdGlvbiBpbiBJRUM2MTk2Ni0yLjEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHZpZXcAAAAAABOk/gAUXy4AEM8UAAPtzAAEEwsAA1yeAAAAAVhZWiAAAAAAAEwJVgBQAAAAVx/nbWVhcwAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAo8AAAACc2lnIAAAAABDUlQgY3VydgAAAAAAAAQAAAAABQAKAA8AFAAZAB4AIwAoAC0AMgA3ADsAQABFAEoATwBUAFkAXgBjAGgAbQByAHcAfACBAIYAiwCQAJUAmgCfAKQAqQCuALIAtwC8AMEAxgDLANAA1QDbAOAA5QDrAPAA9gD7AQEBBwENARMBGQEfASUBKwEyATgBPgFFAUwBUgFZAWABZwFuAXUBfAGDAYsBkgGaAaEBqQGxAbkBwQHJAdEB2QHhAekB8gH6AgMCDAIUAh0CJgIvAjgCQQJLAlQCXQJnAnECegKEAo4CmAKiAqwCtgLBAssC1QLgAusC9QMAAwsDFgMhAy0DOANDA08DWgNmA3IDfgOKA5YDogOuA7oDxwPTA+AD7AP5BAYEEwQgBC0EOwRIBFUEYwRxBH4EjASaBKgEtgTEBNME4QTwBP4FDQUcBSsFOgVJBVgFZwV3BYYFlgWmBbUFxQXVBeUF9gYGBhYGJwY3BkgGWQZqBnsGjAadBq8GwAbRBuMG9QcHBxkHKwc9B08HYQd0B4YHmQesB78H0gflB/gICwgfCDIIRghaCG4IggiWCKoIvgjSCOcI+wkQCSUJOglPCWQJeQmPCaQJugnPCeUJ+woRCicKPQpUCmoKgQqYCq4KxQrcCvMLCwsiCzkLUQtpC4ALmAuwC8gL4Qv5DBIMKgxDDFwMdQyODKcMwAzZDPMNDQ0mDUANWg10DY4NqQ3DDd4N+A4TDi4OSQ5kDn8Omw62DtIO7g8JDyUPQQ9eD3oPlg+zD88P7BAJECYQQxBhEH4QmxC5ENcQ9RETETERTxFtEYwRqhHJEegSBxImEkUSZBKEEqMSwxLjEwMTIxNDE2MTgxOkE8UT5RQGFCcUSRRqFIsUrRTOFPAVEhU0FVYVeBWbFb0V4BYDFiYWSRZsFo8WshbWFvoXHRdBF2UXiReuF9IX9xgbGEAYZRiKGK8Y1Rj6GSAZRRlrGZEZtxndGgQaKhpRGncanhrFGuwbFBs7G2MbihuyG9ocAhwqHFIcexyjHMwc9R0eHUcdcB2ZHcMd7B4WHkAeah6UHr4e6R8THz4faR+UH78f6iAVIEEgbCCYIMQg8CEcIUghdSGhIc4h+yInIlUigiKvIt0jCiM4I2YjlCPCI/AkHyRNJHwkqyTaJQklOCVoJZclxyX3JicmVyaHJrcm6CcYJ0kneierJ9woDSg/KHEooijUKQYpOClrKZ0p0CoCKjUqaCqbKs8rAis2K2krnSvRLAUsOSxuLKIs1y0MLUEtdi2rLeEuFi5MLoIuty7uLyQvWi+RL8cv/jA1MGwwpDDbMRIxSjGCMbox8jIqMmMymzLUMw0zRjN/M7gz8TQrNGU0njTYNRM1TTWHNcI1/TY3NnI2rjbpNyQ3YDecN9c4FDhQOIw4yDkFOUI5fzm8Ofk6Njp0OrI67zstO2s7qjvoPCc8ZTykPOM9Ij1hPaE94D4gPmA+oD7gPyE/YT+iP+JAI0BkQKZA50EpQWpBrEHuQjBCckK1QvdDOkN9Q8BEA0RHRIpEzkUSRVVFmkXeRiJGZ0arRvBHNUd7R8BIBUhLSJFI10kdSWNJqUnwSjdKfUrESwxLU0uaS+JMKkxyTLpNAk1KTZNN3E4lTm5Ot08AT0lPk0/dUCdQcVC7UQZRUFGbUeZSMVJ8UsdTE1NfU6pT9lRCVI9U21UoVXVVwlYPVlxWqVb3V0RXklfgWC9YfVjLWRpZaVm4WgdaVlqmWvVbRVuVW+VcNVyGXNZdJ114XcleGl5sXr1fD19hX7NgBWBXYKpg/GFPYaJh9WJJYpxi8GNDY5dj62RAZJRk6WU9ZZJl52Y9ZpJm6Gc9Z5Nn6Wg/aJZo7GlDaZpp8WpIap9q92tPa6dr/2xXbK9tCG1gbbluEm5rbsRvHm94b9FwK3CGcOBxOnGVcfByS3KmcwFzXXO4dBR0cHTMdSh1hXXhdj52m3b4d1Z3s3gReG54zHkqeYl553pGeqV7BHtje8J8IXyBfOF9QX2hfgF+Yn7CfyN/hH/lgEeAqIEKgWuBzYIwgpKC9INXg7qEHYSAhOOFR4Wrhg6GcobXhzuHn4gEiGmIzokziZmJ/opkisqLMIuWi/yMY4zKjTGNmI3/jmaOzo82j56QBpBukNaRP5GokhGSepLjk02TtpQglIqU9JVflcmWNJaflwqXdZfgmEyYuJkkmZCZ/JpomtWbQpuvnByciZz3nWSd0p5Anq6fHZ+Ln/qgaaDYoUehtqImopajBqN2o+akVqTHpTilqaYapoum/adup+CoUqjEqTepqaocqo+rAqt1q+msXKzQrUStuK4trqGvFq+LsACwdbDqsWCx1rJLssKzOLOutCW0nLUTtYq2AbZ5tvC3aLfguFm40blKucK6O7q1uy67p7whvJu9Fb2Pvgq+hL7/v3q/9cBwwOzBZ8Hjwl/C28NYw9TEUcTOxUvFyMZGxsPHQce/yD3IvMk6ybnKOMq3yzbLtsw1zLXNNc21zjbOts83z7jQOdC60TzRvtI/0sHTRNPG1EnUy9VO1dHWVdbY11zX4Nhk2OjZbNnx2nba+9uA3AXcit0Q3ZbeHN6i3ynfr+A24L3hROHM4lPi2+Nj4+vkc+T85YTmDeaW5x/nqegy6LzpRunQ6lvq5etw6/vshu0R7ZzuKO6070DvzPBY8OXxcvH/8ozzGfOn9DT0wvVQ9d72bfb794r4Gfio+Tj5x/pX+uf7d/wH/Jj9Kf26/kv+3P9t////2wBDAAICAgICAQICAgIDAgIDAwYEAwMDAwcFBQQGCAcJCAgHCAgJCg0LCQoMCggICw8LDA0ODg8OCQsQERAOEQ0ODg7/2wBDAQIDAwMDAwcEBAcOCQgJDg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg4ODg7/wAARCAKAAoADASIAAhEBAxEB/8QAHgABAAIDAAMBAQAAAAAAAAAAAAcIAQYJAgQFAwr/xABiEAEAAQIEAQUHDAwHDQUJAAAAAQIDBAUGEQcIEiExQRNRYXGBkbMUFyIyN1JWdZWy0dIJFRYYQldygpKhscEjNjhlk5SjJCdGR1NVYmR0haLC00NzhOPwKDNFVGODpLTh/8QAHQEBAAEEAwEAAAAAAAAAAAAAAAgFBgcJAQIEA//EAEsRAAIBAQQDCQwIBQIGAwAAAAABAgMEBQYRByHSEhUxVHFzgZKyIjU2QVFhY3KRk6GxExQWMkRTgsEXJUPC0VKiIyYzNIPhJELw/9oADAMBAAIRAxEAPwDZAGss2gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHlFMzG+0+YB4jy5s96fNLxmKt/az5gAeXNq70+Zjar3sz5HOTBgZ5tfvZ8xtPenzSZMGBnae9M+Q2q97PmMmDAztPenzG1XvZMgYGebO3VPmY2q97PmMmAG09sbM7GTBgZ2nvG0+LxmTOM0YGdp8H6zaTJnJgZ2k2nvGTBgZmJ2Np8RkwYGdmOnvfrMmAH/rrPMABvHfg3jvw4ADfzAAAAAAAAAAAAAAAAAAAAAAAAADG8dk+M3hzkDIxzo77O/wD63MmAG8e+jzsbxv7aDIGQ2nbqHAAHn8wAHT3p8x096fMAB09IAAAAAAAAAAAAAAAAAPv6V09i9WcR8k01gYmcVmWMosUzEb8yJn2VU+CmnefI6t4fgdwlsYSxZnQGS3+524oi5dwdNVVe0bb1TPXM7b7qm8kPRXq7Xec65xVrnWMtt+o8DMx0TeuRvXVH5NHR+e6GJaaN8PWWNzSt1rpRnKs+53UU8oxzSyzTyzeb5EiIukzElrd9RsFjrShGiu63MnHOctbT3LWe5jkuVsi31kuEn4u8h+T6WfWT4Sfi7yH5PpSiMz70XTxan1IbJhXfq+eNVPeT2yL/AFlOEv4u8h+TqD1lOEv4u8g+TqEoDnei6eLU+pDZON+b441U95PbIv8AWU4S/i60/wDJtDPrK8Jvxd5B8nUJPDem6uL0+pDZG/N8caqe8ntkYestwmj/ABd5B8m0HrLcJ/xd5B8nUJPDei6eLU+pDZG/N8caqe8ntkY+svwn/F5kHydQesvwo/F5kHybQk4N6bq4vT6kNkb83xxmp7ye2Rj6y/Cf8XmQfJtDy9ZrhT+LzIPkyj6EmBvTdXF6fUhsnG/F78Zqe8ntkZ+s1wp/F5kHybR9DPrN8Kvxe5B8mUfQksN6bq4tT6kNgb8Xvxmp7ye2Rr6znCr8XuQfJlv6D1m+FU/4vcg+TLf0JKDem6uL0+pDYON9724zU95PbI1jg5wriPc90/8AJlv6GfWd4V/i90/8mW/oSSG9N1cXp9SGwN9734zU95PbI39Z7hZH+L7IPky39B6z/C38X2QfJlv6EkDnem6uL0+pDYON9724zU95PbI49aDhd+L/ACD5Mt/Qz60PC78X+QfJlv6EjBvVdXF6fUhsDfa9uM1PeT2yOfWh4X/i/wAg+TLf0M+tHww+AGQfJlv6EihvVdfF6fUhsDfa9eM1PeT2yOvWj4YfADIPky39DyjhLwxiOjQOQfJdv6Ehjneq6+L0+pDZON9r14xU689sjz1peGXwByD5Lt/QetLwy+AOQfJdv6EhvGqdojq6+jc3ruvi9PqQ2RvrevGKnXntnP7lW5ZovS2VaW0/pzTOVZPmeKvV4vEXcFg6LVyLNEcymJmI32qqqn9FS5L/AB11h92vKc1FmNm93XLsJdjAYGYneO52d6d48FVc11eVECCuLLbZ7fiCvUs8VGmnuYqKSWUe5zySS1tN+wnphKw2iwYes9K0ScqjjupOTbec+6yzbb1JpcPiYAWWXqAAAAAAAAAAAAAAAAAAAahrrVNnR3DPMs7uc2q/RT3PCW6v+0vVdFFPh6emfBDb1OuPuqftlxAw2msNcmcJldPOxERO8VX64jf9Gno8cyvrCFyb/X7Ss01nTj3U/Vj4v1PKPSywsY35vBcNW0weVSXcw9aWev8ASs5dCI1q4ka/quTVOss2iZ69sXMQx642vvhlm/8AW5aWJxb0XTxan7uGwQV33vd/ianvJ7Zufrja++GWb/1ypj1xNe/DHN/67U00N6bp4tT93DYG+97cZqe8ntm4zxD15P8Ahhm/9dqY9cLXfwwzf+u1NPHO9N1cWp+7hsHG+97cZqe8ntm3+uBrn4X5v/XamPu/1z8L83/rtTURzvVdfF6fu4bBxvtevGanvJ7Zt33fa4+F2bf16t4/d5rb4W5t/Xq/pamOd67s4vT6kNg431vTjFT3k9s2v7u9az/hZm39er+l4zrnWk7z91ea7/7bX9LVhzvbdv5FPqQ2DjfS8+MVOvPbOkGjcTexvCHS+KxF6q/iLuVWK7tyud6q6u5xvMz4ZbI0vhzVFfAXSNUdMfay3HmjZujXpekFTvO0QWpKpNf75GxW65upddnm9bdOD/2QAClFWAAAAAAAAAAAAPKimqu7TRRTNyuqYiKYjpqmZ2iI8MztHleKduTroqNZcpXK6sTZ7plWTx9sMZv1VTRMRao8tcx5IlVbssNa87wpWOl96pJR5M+F9CzfQUq87fRuu76ttrfdpxcn58lqXS8l0nRLhHoq3oTk/ad0/NEU42mx3fH1bdNWIuezueaZinxUwkximNqIZbE7JZaNistOzUVlGEVFciWX/wC87ZrgtdqrW611LTWec6knJ8rbf/peZIAPYeMAAAAAAAAAAAAAAAAAAAAAAAAAAAAIs40axjQ3J01Fndu73PH1WPUuA6emb932FG3i3mr81KU+1lz35X+tJx+uMh0Nhrv8Bl1n1bjopnrvXI2t0z+TRvP56x8X3srmw/XtCeU2tzH1pal7Fm+gvvB1z794hoWaSzgnu5+rHW/a8o9JTWfbTO/OmZ3mZ7fCwdogI9bNgoAcAAAAAAAAAAAAAAAAAAAD4Wps9w+mdB5rnuJ27ng8PNyIn8Ovqop8tUxDnDjcZiMwzjFY/F1zdxWJvVXr1c9dVVU7zPnlZzlDao5lnKdJYe5EVVTGNxsRv1RvFqmfLzp8yrXZt2x0Ji6Mrm+oXNK3VF3dd5r1I5qPtecvYQz0o319fvqNgpvOFnWT9eWTl7FlH2gBm8wWAAAAAAAAAAAB0H4X18/k+aRnr/uCmPNVMN9R5wnnncnXSU/6lMea5XCQ2uq/VlfdqXpanbkbILhe6uOyP0VPsRACgFwAAAAAAAAAAAAO1035Kui405yfp1DirM0ZjqG9GJ3mOmnD0b02o+dV+c55aI0xiNZ8WtP6Xw0Tz8xxlFquaeum37a5V5KIqnyOz2X4PDZdkuFy/B24s4TDWabNi3EdFFFMRFMR5IhIfRXc/wBNbat51Fqprcx9aS1vojq/UR00sXz9BYaV103rqvdy9WL1Lplr/Se52gJWkSgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+dm2Y4XKdM5hmmNuRaweDw1d+/XM9VFFM1T+qHF7Vuo8Xq7iXnmpcdMziMxxld+YnqppmdqKY8VMUx5HQblX62nIeBdjS2EvczH6gvdzuRE+ypw1vaq54udPMp8W7mv1zuidpTvj6xeFK7YPVSW6l60uD2R7RLnRRc31e7qt51F3VV7mPqxev2y7IAR8JDgAAAAAAAAAAAAAAAAAAH53r1qxg72Iv19zsWrc13K56qaYjeZ38UP0Q5xv1J9o+C+IwFm5FOMze56lt7T09z9tcnzbR+crN03fVva86Nip8NSSXIvG+hJvoKLe940rouytbqvBTi3yvxLpbS6SoOrtQXtUcSs4z29vFOJxEzZpn8C1HRRT5KYjztcBsTs9ClZaEKFJZRglFLyJJJfBGuK0V6tqtE69V5ym3Jvyttt/MAPQeYAAAAAAAAABHXAR1wAv5win/2bdKf7LX6atJCNeEE78mzSk/6tX6atJTXdiDv9a+dqduRscw93gsfNU+xEALcLkAAAAAAAAAADMRNVcU008+qZ2imOmZnvOUs2C63I+0bGI1Nn+usXZ3t4a3OX4Cqf8pVtVdqjwxTzafzp76/kRER0I14R6OjQvAHTen67cUYu3hYu46dumq/c9nc38Uzt+aktP/Cd07zXBQszWU8t1L1pa37NS6DXti699+8Q17VF5wz3MfVjqXt1y6QAvQsgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAibjVrX7g+T3qDOrNzueZXLXqTLunp7vc3ppmPyYmqr814bba6NgslS1VnlGnFyfIln/AOl52j3WKyVrfbKdlorOdSSiuVvL4cL8yZzv5QOtvu25Smc4jD3u65Vlk/a7A7TvTVTbmefVH5VfO8kQhQmZmZmZ50z1zPaNdl426teVuq2ur96pJyfS+DoWS6DY/d1ho3ZYKVjo/dpxUV0Lh6Xm352AFMKmAAAAAAAAAAAAAAAAAAA7FI+OmoZzjjRdy61c52FymzGHiKZ6O6T7K5PnmI8i7Nyuq3hrtyiibtVNMzTRv7aY6o8vUorjOFXE/NM8xmYX9NXasRicRXeu1zirEb1VVTM9dfhZu0aK7bPedW3W2tCn9HHKO6ko5uXC1m1wRWWrymDdJ2+dpuujYLFRnU+klnLcxlLJR4E8k+GTz1+QigSnRwW4kVdM6fpo8eNs7/qqatqPROqdJ27NzP8AJ7uAs3aubbvc+m5bqnvc6mZjfwSlRZ77ua11lRs9qpzm+BKcW3yLPX0EULRcd9WOi61ostSEFwtwkkuVtaunI1UBXigAAAAAAAAAAI64COuAF+uD/wDJs0t/3Fz01aSka8H/AOTZpb/uLnpq0lNd+Ie/9s52p25GxzDvg/Y+ap9iIAW2XIAAAAAAAAABM3AHSH3ZcqDTuEvW4uZfgLn2wxkTHRzLMxNMT465ojzoZX85HOm6cPo7VOrr1ERcxeKpwOHqnrii1HPr28dVdPmX5gy7FeuI7PRks4xe7lyQ7r4vJFhY0vR3Rhq0V4vKTW4jyz7n4LdPoLr/AKmWN478ec3jvx50+DX4ZGN4nqlkAAAAAAAAAAAAAAAHoY7NcsyyLU5lmGGwEXN+5+qcRRa5+22+3OmN9t487586r0vv/GPK4/3ja+s88rRQhLcymk/O0vmz0Rs9ecd1GDa8yb+SZ98fAnVel4j+MmVfKNr6zxnVuluzUmVT/vGz9Z0+tWX8yPWjtHf6ravy5dWWybCNd+67S3bqTKvlKz9Zj7r9K9upcpj/AHlZ+sfWrL+ZHrR2h9UtX5curLZNjGufdfpT4T5T8pWfrMfdjpOOidT5Tv8AGVn6zj63ZPzI9aO0c/VLX+VLqy2TZBrf3YaT7dUZRt8Z2frH3ZaS+FOUfKdn6x9bsn5setHaH1S1/lS6stk2Qaz92ekInp1Tk+/xpZ+sx92uj/hVk/ypY+u4+uWT82PWjtHP1O2flS6stk2aZiI6eiHOflb65jOOK+W6Lwd7fB5Ja7ri4pnonE3aeqfybe3lqnvLraj4l6OyHROaZzXqLLMVGCwtd6LFjMLVdd2aY3iiKYqmZmZ2jo77kDnWb43P9X5nnmY3Ju47H4qvEX6pnf2VdUzMeKN9vIwXpNv6nSuuF32eabqvOWTT7mPi1N8MsuhGetF1wVat61LytEGo0VlHNNZzkuHWl92OfTI+YAiYS5AAAAAAAAAAAAAAAAAAAAAM79G0MTvM9/xgAbR3kS8b7VFfJyzmuqmJqt38PVRMx7We60xv5pmEtIm43zMcm/OojtvYff8ApaV2YYb+0diy/Nh2i08UJPDVtz/Kn2SikdUANhBrrAAAAAAAAAAR1wEdcAL9cH+jk2aVj/V6/TVpKRvwgiPvbNKf7NX6atJDXdiDv9a+dqduRscw73gsfNU+xEALcLkAAAAAAAAAAkPTXFfiHpHTNGTac1Vispyui5Vcpw9q3bmmKqp3qnppmelHg9lmtdqsdT6Sz1JQlwZxbTy8maaZ5LTZLLbKf0dppxnHhyklJZ+XJpomWnlB8Y6Y3+7rFzPenD2Z/wCR+1PKJ4yU9Wtb8+PCWPqIUFXWIL9XBa6vvJ7RR3h64Xw2Ol7uGyW84Occ+JWouUlpXIdQalrzHKMbiKrV+zVhbVPOmbdUx000xPRMQ6Lx7WPE5AcELk2+Vtw9mOuc5ojz01R+91/j2keJKXRlb7Zb7orStVSVRqpknJtvLcp5ZvMinpQu+xXffFCNlpRpxlTzailFZqbWeSy1mQGbDBwAAAAAAAAACeqQ7AHPLllYyq5xT0Zl09NuzlN2/EdkTXd5s/qohTfm0+9jzLWcr29NfKSym1M7xbyG1t5btyVVECsbVHUxXbH5J5eyMUbAMD0/osJWJLxwz9spMxzafex5jm0+9p8zIsHNmQDHNp95T+jDHNo95T+jDyDNnJ48yj3lP6MHMo95T+jDyDNjWePMo95T+jBzKPeU/ow8gzYzZ48y3/k6f0YO52/8nT+jDyDNjNnjFFETvFFMT4KYeQOOE4AAAAAAAA9PHZhgcsy6vF5ljLGAwtMdN2/diinzyiTN+O2hMtqrowl7FZ5cpnbfB2Nrc/n17R5lcsFzXterysVCVTzxTy6XqS9pQ7wvq6bqjnbbRCnn4pSWb5Frk/YTPMxEdMnUq9iuUjHOqpwGkp236K8Tj+vyU0fvfEu8o3UU1fwOnMstx/pXbtU/qmF8UtHWLaqzdBR5ZwX7ssSrpIwhSeSruXJCb/ZFvBTmrlEatmfY5PlNH5t2f+Z4/fD6w/zVlX6Fz6z1rRniv/RD3kf8Hkek/CS/+8/dy/yXI7DeO+p1HKK1dvG+TZTMdvsbsf8AM845RWqt+nIcpmPyr31nX+GmLPy4e8j/AIOy0nYSf9Sfu5f5LhduwqFHKN1Jt7PTmV1eK7ej972KeUdnO/s9L4CfycTch83o3xYv6MX/AOSB9FpLwi/60l/45FtT9aqVHKQx8e30rhp8WNr+h+9PKRu7ez0hRM/6OYzH/I870d4uX4dP9cP8nojpGwfL8Q1+if8AgtMKv08pK1+Fo2vf/RzOP+m/SOUjhujfSF7yZlT/ANN8Xo/xcvwr60No+60hYPf4pdSeyWcFZ/vkMDt/FLEfKFH1GPvkcHEbxpK/M+HMKfqOv2BxdxV9aG0dv4gYP42urPYLMom43fycc58N7D7f01KNrvKSmYnuOj9quybmZbx+q3CP9a8ZM21no6/kV3J8Jl+CvXKK66qLtyu57CrnRG8zt1x3l04fwJiey3zZrTXoqMKc4ybc48Ceb1JvMtTEOPcL2q5bTZbPXc51ISikoT4WslraWRDsdQCYRDUAAAAAAAAABHXAdoC/3CPo5OGk4nr9SVelrSMjvhNTtyc9JdPXg59JXKRGu2/3nftrfpanbkbHcPrK4bGvRU+xEALdLjAAAAAAAAAAAAAAJN4MVc3lYcPJ/n2zH7Y/e7Dx1OOXCCrm8qTh9M9X29sfOdje2fGlponf8otK9IuwRG0ur+b2V+jfbACQBHgAAAAAAAAAB2T4gAcyuVrO/Klw8d7I8P8AOuKwLN8rP+VbT8SYb51xWRr/AMXeE9t5yX7GwrB/gtYubj+4AWWXsAAAAAAAAAAAAAAAABE3ErijgdD4OMDhKKMw1Fet861h5q9hYp7K7m3Tt3qY6ZbxqvUOG0rw/wA0z7FU8+jCWZqoo/ylc9FNHlmYc680zLG5xqHGZpmN+rEY7FXZu3rlU9cz2eKOqPBDM+AcJUr/ALRK12xZ0Kbyy/1y4cvVS1y8uaWrWYU0g4vq4fs8bHYnlaKqzz/0R4M/Wb1Rz4Mm8nkj3M/1LnmqM5qx2e5hdx96fa03J9hR4KaI6KY8UPidu/7wTGo0aNnpRpUYqMY6kkkkuRLIhjWr1rTVlVrScpS1ttttvzt5gB9z4AAAAAAAAAANtp3AAAAAfUqybMqdGW9QVYaYymvFzhaL0/hXIp50xEd6I7e++U6lOnlu5JZtJZ+NvPJLzvJ6vMfWFKpUz3EW9ym3l4kss2/Ms1r86PlgPqfIAAAAAAAAAAADoLwrpiOTvpKI6vUET/x1N/aLwyiY5PukYnr9QUz+upvTXRfbzvq1P0lTtyNkNxLK5LKvRU+xEAKEV8AAAAAAAAAAAAAAkPhLO3Ke0BP8/Yb57sj2z43GvhRMxymtBbf59w3z3ZTtnxpY6Jn/ACu1c5HsESdLq/mlkfo5dsAJBkdQAAAAAAAAAAdYDmNys+jlWU/EmG+dcVkWe5WtO3Kmw9Xvsjw+/wClcVha/wDF+rFFt5yX7GwrB+vC1i5uP9wB7uX5dj82zazl+V4G/mWPvTMWsNhrc13K9o3namI3nohZ0YynJRis2/IXpKUYRcpPJLxs9IbvHDPiJNMTGh8+2+K7n0PL1suIvZoXPvku59Cob23j+RPqT2Snb5Xb+fDrw2jRhvPrY8Rp/wABc9j/AHXc+hn1sOI+38Rc9n/dlz6HO9l5fkT6k9kb5Xb+fDrw2jRRvfrX8R/gJn3yZc+hmOF3Eef8BM++TLn0Od7Ly/In1J7JxvndvGKfXhtmhjffWt4kfAPPp/3bX9DPrWcSd/4h598m1ud67z/In1J7JxvpdnGKfXhtmgjf/Wr4k9mgs++Tbn0MetVxM36NBZ9t8W3PoN67z/In1J7I30uzjFPrw2zQR9LNsnzTIs7uZbnWXYnKcwoppqrw2KtTRcpiqN4maZ6YiY6YfNU2cJ05uE001wp6muhlShOFSCnBpp8DWtPkazTAG287Q+Z3K28ozN67Ol9PZFbq9jicRXib0b9luIijyc6qZ8ipqfeURiJu8Xcpsb9FnKomI/KuVT+5ASdmArLCy4Us25Wuac3yyk/2SIFY/tU7Vi21OT1QaguSMV+7YAZIMaAAAAAAAAAAAAAAAGJ6ImQHt4DBYnMs7weXYO33XF4m9Tas0x21VTER+1aHjDkGF0xyYNMZHg4juWDx9u3NXv6u51zXV45q3lqnADS05jxAxepMTRvhcro5liZjoqvVxPzad58cwknlDe41lcfzvR6Otga/r6dpx3d910n3NKalL15Rlkv0x+MjPtwXH9WwFeN61V3VaDjHzQjKOb/VL4RKbAM8mAgAAAAAAAAAAAOhvDWNuAeko7ftbRP7W7tM4dREcB9I9+cstfsbm1y3w873tL9JU7cjZNcyyueyr0dPsQACilaAAAAAAAAAAAAAAN+4VTtyl9BzPV9vcN6R2W7Z8bjRws/lJaE+PsL6SHZftnxpX6Je9lq9ePYIlaXu+dk5uXbACQpHQAAAAAAAAAAHV0gOaPK6pmOU3l1W3RVkNnb+kuKsrX8sCjm8o3JKuvnZBR+q7XCqCAmMllim2eu/lE2C4LeeFLE/Rr5yMx7bq38a93JD0DTTgM44h46xvdrqnAZVNUe1pjpvVx4ZnanfwVd9RrA4LE5lneDy7BW5u4zFX6LOHoj8KuuqKaY88w7P6H0zhNG8Kci0xgojuOXYOizNUfh17b11eWqap8q+NGVzK3XxK3VFnCgs168tS9izfsLG0o307BcsbBTeU7Q8n6kcnL2vKPtNqjfm9cs+WfOCYZDMeWfOeWfOAB5Z855Z84AHlnznlnzgAeWfOxPl37GWo651RhdGcJ9QanxU0xRl2Cru0U1dVy5ttbp/Oq5seV569anZ6Mq1R5Rim2/Ikm38EfehRq2itCjSWcpNJLyttJfFnMHlC5xazrle6wvWKort4a/bwcTTO8T3G3FE/wDFvCF3sYvF4nH5risdi7k3sXib1d6/XV11V11TVVM+WZeu1z3lbHeF4VrU/wCpKUva2/lkbJbtscbvu6jZI61ThGPsSXxebDMdbApZVCkvHy5NfH6aZ/AyvDx5+dKFUx8eJ35RGN8GAw8f8MocbBMJrc4ZsS9HH5M144teeKLa/Sy+aAC8CzQAAAAAAAAAAAAAAbTMxEU86ZnaIjrkSfwi0x903GnAU37UXMvy+PVmK36YmKZ9hTPjq280qZeNuo3ZYKtsrfdpxcn0LUuVvJLlKpdtgrXpb6Vjo/eqSUV0vW+RLNvzIt1w20xGk+D+U5ZXRFOMrt+qMZPfu3PZTHkjaPIj/lD+45lvxtR6OtPfbM9s9MoF5Q0f3m8t8ObUejrQnwxa61vxtZrVWec6lXdPlam/hwLzJE4MUWSjYMDWmy0VlGnS3K5E4L48L87ZTUBOsgWAAAAAAAAAAGJ6pAdFeH0c3gbpGP5ps/NhuDUtBRtwR0lHeyjD/Mj6W2tcN6vO9LRzk+3M2U3Usrqs/N0+xAAKSVcAAAAAAAAAAAAAA33hZ/KS0J8fYX0kOy/bPjcaOFkb8pLQnx9hvSQ7L9s+NK/RL3stXrx7BErS93zsnNy7YASFI6AAAAAAAAAAYn2sssT7WQHOTli07cfdM19ten43nv7X61R1veWRH9/HSdXZORVR/b1KhbbxPejrlArG6yxXbPX/ALYmwDAzzwlYvU/umWU5LWjY1JykrOc4i13TL9P4ecXVzo6JvVb0WY8k86v82HT+IiOqNlauS3o6NN8m/D5tiLM0Zjn9+cdcmqNpi1HsLMfoxNX5yyyVWA7q3qw5S3SynV7uX6vurojl7SJ2kC9t9sTVdy84Uv8Ahx/T959Ms/YAGSzGAAAAAAAAUY5YOt6qKMh4f4S7tF2IzHMebPZEzTZony8+ryQvJXvzd4nbw97wuPHGDU9WsOUnq7Ooud0w04+rD4Xp6O5WdrdO0eGKN/Kw1pLvSVguD6tB5Sry3P6V3UvbqXSZq0YXVG34h+s1FnGzx3X6n3MfZ3T6CNQEMCawAAUd47/yh8Z/sGH+bKHUzcev5Q2J+LsPP6qkMtguFNeGbFzUPkzXhi3wnt3Oz+aAC7yzgAAAAAAAAAMTMR1zEPfyvL7ma6ky/LLMxTdxeJt2KJnsmuqI38m+/kdCdOaH01pbI7OByzKsPz6KIi5irtmmu9entqqqmOuWOsVYvsmF401UpupUqZtRTS1LU228/G8kkm2ZIwng62YqlUlTqKnTp5Jyab1vWkksvEs220kc5+dT76POxzqffR53TurA4Gr2+Bw9cf6Vin6Hh9rMrn/4bhf6tR9DGK0uUfHYn7xbJlJ6H63itq929s5j86n30edd3gbpaci4R05ribfNx+cVxiJ50dNNmOi3Hinpq8qXacuy6irenL8LTPgw9Efue3ERFMRERER1RHYsjFOkCeIbt+o0aDpRck5NyUs0uBakvHrfIi+MKaPYYcvP69WrqrJRaitzucm+F62/FqXKzKBeUN7jeWfG1Ho609IF5Q/uMZb8bUejrWfgvwrsXrr5SLyxr4J23m384lNQE+jX2AAAAAAAAABieqWWJ6pAdG9CREcE9I+HJ8Pv/Rw2pquho24L6R+JsN6KltTW/effKvzk+3M2WXZ3ss/Nw7EAApZVAAAAAAAAAAAAAADf+FXTyltBx/PuG9JDsr2z43GrhT/KZ0F8e4b57sr2z40r9E3ey1evHsEStL3fOyc3LtgBIUjoAAAAAAAAAAnqGJ6pAc7uWTH9+XSFX8y3I/t5Vi0dpvEav4qaf0zhedF3MsdRYqqp66KJneuryUxVKyvLGuxXx30taid+ZkMzPlv1/Q93kgaOjH8Q891ribXOsZZYjB4OZjom9d6a6o/Jojb85DS9bs360jVbGvuyqLderGMXL4LLpJq3TeiuTRtStr+9Gk9z60pTUfi8+g6A4HA4bLsmweAwduLGEwtmmzZt09VNFNMU0x5IiHuAmTGKjFRiskiFkpOUnJvNsAOx1AAAAAAxPtZ2AR3xY1TTo3k96p1BzopxFjA1UYXeeu9c/g7f/FVE+Rxw6e2qap7ZntXs5Yes/wC5dNaEwt7prqnMcfTE9kb0WY6Ozfn1dPehRPbae940NtJt6K3X6rLB5xoRy/VLupezuUTS0X3U7Dh92qaylaJbr9Me5j7e6YAYUM3AABSTj5G3KArq99leHn56Fk4coCnbjtZn32VWfnVoPbAcIvdYYsT9HH9zXpjBZYptq9JL9gAvMsoAAAAAAAAAN74YWPVHKD0hbmOdT9saapiY97TVV+50Iid43lQjg7TzuUbprwXblXmt1L7x7WPEiNpXm3fdCPkpfOcv8EwdEkEritE/LV+UI/5MgMCGfwAAIF5Q3TwZy343t+jrT0gXlDe4zlvxxb9HWvrBnhVYvXXykWJjXXhO282/nEpqEdQn0a+gAAAAAAAAAMT1SyxPVIDo5of3GNI/EuG9FS2lq2h/cY0j8TYb0VLaWt+8++Vf159uZssuzvZZ+bp9iAAUsqgAAAAAAAAAAAAABIHCiN+UzoHb/P2G+fDsp2z43G7hLG/Kd0BH8/Yf57sj2z40sdE3eu1c4uwRI0u99LLzcu2AEgyOwAAAAAAAAAGJ9rO/UyT1SA5p8rquqrlL5bE7zFOQ2do7+9y5MwufwQ0X9w3Ju07lN23zMxv2vVmYTttM3ru1Ux+bTzafzUecTuE+L1vyy+HeeXsH3fTWGwVdWaXI9rvYud0oon8ua6YjwU1d5Z6mIiiIhia4LiqUMUXjeleOW6luYZ+RqMpNfCPQzLuIb/pV8KXZdVCWe5hup5eJpzjFPz8MsvOjyAZZMRAAAAAAAB+d2uijD113KooopiZqqmeqI6Zl+iDOUNrT7juTDnteHvdxzLNIjLsHMT7KKrsTz6o8VuK537+ymXjbaV22Cra6v3acXJ9C4Ol5LpKndthq3neFKx0vvVJKK6Xw9CzfQc3+Ker69dce9Sak5/Ow2IxU28HE/g2LfsLcR44jfxyj4226oiI6oiBrqtdpq2y1VLRVecptyfK23+5sistmpWOzU7NRWUIJRXIkkvl8wA8Z6wR1h+sBS7lBRPr44X4qtfOrQZ2P6DuAHADgzxQ4K4vUPEDh3lGq87t5pcwtGNx9qqq5FqmmmaaN4qjoiap86Y8XyJuSvjaebf4MZLRH+r3cRZn/AILsJ94PcvsvY9X9NfORr7xmo/aq26/6j+UT+Y7ad+mJjxxsP6RMx+x8clPHWaqbHDq9lVU9VeCz/G0zHi512pG+a/YwuT1jLFz7WZtrHJb1W/Nm3nNu/TR4qblqf2r2zfkLFyXlOAfVO3aO0WdfYoMhuWJnTfGfM8Jc36IzXILOIiP6Ku2jDNPsU/Em1TP2l4r6ZzCrsjHZbicLE/o90c5+YZec5WDoLn32NHlI5TRVVls6U1PtPRGCzyqzMx/9+3Qq/wARuT1xr4T4evE6+4cZxkWW01bTmXcYxGD8c3rU1U0/nbG6iNzIhoO/4PCOx1AACVOC1O/KQyH8i96OpfBRDgp/KQyL8i96Kpe+OpD3Sr4Q0+aj2pkydE/g5V52XZgAGDTO4AAEEcoX3F8u+N7fzK07oI5QnuL5f8b2/mVr5wZ4VWLnF8pFiY18E7bzb+cSmMdUMsR1Qyn2a+gAAAAAAAAAMT1SyxPVIDo5of3GNI/E2G9FS2lq2h/cY0j8TYb0VLaWt+8++VfnJ9uZssuzvZZ+bp9iAAUsqgAAAAAAAAAAAAABIvCOInlQcPt/8/Yf5zsf2z43HPg/08qbh9Hb9vbHznYztnxpZaJu9Vp5xdgiPpd77WXm5dsAJBEdwAAAAAAAAAAdgDG0dHQz1R0PWxeNweAwdWIx2Ks4PD0ztVdv3YopjxzM7NLxPFPhrg66qcTr7T9mqmdppnNrW8eTnPHWtdks/wD1qkYetKK+bR7KNktdp/6FOU/VjKXyizfRFtfGzhNRPsuIGSz+Ti4q/Y/CeOvCGmdp1/lPku1T+5T3fVzrhtNP3kNoqKuS+nwWWr7ueySyIl9fbhD8P8q/pKvqvKOOnCGZ2jiBlP8ATT9Bv1cz/FU+vDaOd4774rV93PZJYEWRxt4Sz/jAyaPHitv3P3p4zcKKuriFkUePMKI/a7K+LofBaafvIbR0dzXwuGy1Pdz2CTBHVPF7hZVHRxE075c3tR/zP2p4rcMq49hxC05V4s5s/WfVXpdj4LRT68Ns+Tuq9Fw2ep7uewb+5vcrfV85txmyzSeHuc7C5JhpuYiIq6O73tp6u/FEU+eV3sTxW4bYfLsRivu7yG9Rat1XKqLWa2aq6opiZ2iIq6ZnbqcjNUZ9itU8RM81HjZ3xWZY65ia4335sVVb00x4Ip5seKGFNJl+UI3PCw2eopOrLN7lp9zHXryb4ZNewzhovuG0Svmpb7TTlFUY5R3UWu6nq1ZpcEU/afBARLJdAAAO3s8s7B2gLEcn/lWaD4Y8RcLwa1zTXkNGc34xmW6hu3Y9R03bu1FNi/22t5o6K59jvO07dDqVTVFVuKqZiqmemJid938r/KG6eM+CjaKt8po6+9z6nXT7HLygsx4kcDc04Xarx1eO1Po2xaqy/F3quddxWW1zzbfOmeuq1VHM397NG/Sn1g5tYXsXqL5yNfmNEniq25fmP5ROlwC+iwgxtDIA8Zppq643h62LwWDxuW4jCY3CWcXhL1uaL9i9biu3dpnriqmeiqJ8MPbYq9pPiAfyz8qbQ+UcOfsg3FXSGn8DRlmQ4TOO65dhLU/wdi1etUXot0xPVTTNyqIjsjojohAC3fLtvWr/ANlU4rzbqiqbeIwlurbsmMHZ3j9cKiOkfuo7S+8wA7nUlTgrO3KQyHb3l70dS+HaoXwZmI5SGnd523qux/Z1L5x7WPEh/pVX/MFJ+ij2pEyNE7/5dqr0suzAyAwWZ4AAAgjlC+4tl/xvb+ZWndBHKE9xbAT/ADvb9HWvnBvhVYucXykWJjXwTtvNv5xKZAJ9mvoAAAAAAAAADE9UssT1SA6OaH9xjSPxNhvRUtpatof3GNI/E2G9FS2lrfvPvlX5yfbmbLLs72Wfm6fYgAFLKoAAAAAAAAAAAAAASTwd/lVcPPj2x+2XYuOpx24NRE8q3h5v/n2x+2XYmOpLTRN3otPOLsERtLvfey82+2AEgCPAAAAAAAAAAGJ9rLJPVIDn/wAsnOsVVrTRune6T6howNzG12oq9jXXVc5lM1R2zEUdHjlSvbyeJbjljU7cfNMVb+20/wDsv1qjoH45qVJ4rte6eeUklyKMcifeA6cKeEbHuFlnFt8rlLNmd+liZq74MeZsyKN6u+zNUzH/APWAzYG87dW529W8eEDMDr6zr236du+BmBPT2R1d4AzAAcAAAB1hHWAp5x3wONzLlAZJl2W4S9mGY4vL7NjC4XD25ru3rlVyqKaKKY6aqpmYiIj9kTLt7yKeTBTwA4A3My1Jaor4makot3s7qpmKowNqnebWDoq71G81VzHRNcz2RD0+S/wA0bZjLeN2fZL6v1ziLFVjJr+LnnUYDDRVMRctUbbU3K+neud5inaKZjed7yxERG0dEJ/YRp1KWGbHGayaprVy5tfBr2mvfGFWnUxRbZU3mnUlr5Mk/in7DIC9ixwAAMTG9Mx32TtjxgP5d+WBi6cd9k843YimvulP3TV2onrj+Ds2rcx5JomFb0k8Zc3+33K/4q51FzulGN1fmV6iqJ66asXc5vmjaEbOsfuo7S1SYAdjqSTwgq5vKO0xPfv1x57dS/ce1jxOf/Carm8o3SXfnGTH9nW6AR1IiaV1lftB+iXbkTC0SvO4a69K+xEAMDGfgAAII5QvRwSwPxza9HWndBHKG9xHA/HFr0da+MG+FVi5xfKRYmNPBO3c2/nEpkAn4a+gAAAAAAAAAMT1SyxPVIDo5of3GNI/E2G9FS2lq2h/cY0j8TYb0VLaWt+8++VfnJ9uZssuzvZZ+bp9iAAUsqgAAAAAAAAAAAAABJ3BaJnlZcPJ/nyz+92Gjqhx74KdPKy4ex/Pdr9lTsHHtY8SW2ifvPaOcXYRETS534s3NvtsyAz8R6AAAAAAAAAAxPVLJPVIDnbyyaY9eXSFUR0zklcf28qericsn3YNHfEtz08qdoG458LLX6y7MSfuBPBGx+q+1MAMemQwAAAAAAAAAAAAAAlLhBw3xfE7jLgsiiarWUWI9UZriKf+zsRMb0xPvquimO90z2It7Ovbxuo/Jm0FRpHk+YTNcTa5mc5/zcbiZqjpotbT3Gj9GedMd+qWRcFXCr/vuNKqs6VPup+dJ6l+p6uTMxxjfEDw9cc61J5VancQ8za1y/Ss3y5FgMvwOFyzJsLl2Bw9OFwWGs02bFqj2tFFMbRTHgiIe6CdsYxjFRiskiBEpSlJyk82wA7HUDO3QwAPi6iza1kOhc6zy/t3HLsBexde/etW6q5+a+0gPlSakq0l9jx4x57RNNN21pXF2rMzO29d2juNMeWbmzrL7rO0dckfy0YnE1YzMsRja6prqxF2u9NUzvM8+qat/wBb8mIpiiimiOqmIiPJ0Mux1AADfeFs7cojR8/zjHzKnQaOimN+859cLKZr5RGj6Y/zhE+aiqXQZEjSxlvzZ+b/AL2S+0R95bTzv9iADARIIAACC+UJEzwOwc9kZxZ+ZcTohHj/AE87gJRPvc2sT/w1x+9e2D3limxP0kf7ix8ZLPCluXo5fOJSkBP417gAAAAAAAAAYnqllieqQHRzQ/uMaR+JsN6KltLVtD+4xpH4mw3oqW0tb9598q/OT7czZZdneyz83T7EAApZVAAAAAAAAAAAAAACUeCf8rbh58d2/m1OwUe0jxOP3BD+Vzw++ObfzanYGn2keJLfRR3mtHOLsIiJpc78Wbm322ZAZ9I9AAAAAAAAAAJ6pCeqQHO/lk+7Bo74luenlTtcTlk+7Bo74luenlTtA3HXhZa/WXZiT9wJ4I2P1X2pgBj0yGAAAAAAAAAAAAAAbhw/0zVrHjXpjTNNMzbx+YW6L+3ZaiedcnyUU1eeHZ+zZtWMLas2aItWbdEUW6KeiKaYjaIjyObPJGySjMOUhj83uUb05VlFyqiZ7K7tUW4n9HukeV0rS/0WWCNC5Klsa7qrPL9MNS+LbIdaV7wlaL8pWNPuaUE/1T1v4JIAM6mBA8apqineO+VTtRMzO2znZy8OVdPBzhn63GhMwinibn+FnumItVeyyXB1b0ze8F2vppt96N6+yN+reRylmajyuOX7a4Z6hzHhtwb9R53rfD1TZzfPMRRF7CZTcjrtW6Oq9fjt39hR0xO8xMN05F/LTt8dLMcPuIk4XLOKeEw83cPfsURasZ5Zpj2ddFHVRdpjpqojomPZUxERMR/PxVVVXdrrqqqrrqqmaq6vbVTM7zM+GZ6Z8L6mQ57nGmNaZVqLT+Y3snzzLcVRicBjcPXzbli7RO9NUT4J7O2N47XGT4fGds1weI/sC73b4VA/skupqMi+xn5nlMVTTe1Dn+Ay+nbr5tNycRVPi2sbeV6XJu5fPDDiVoPAZRxNz/AcO+Idm3TbxdOZXYsZfj6ojpu2L1XsKOd1zbqmJiZ2p50KpfZPuKmn9UZ1wq0RpfPsBnuFwlrFZxjr2W42i/biq5FNm1RNVEzG+0XKtvB4YdW09XjOUmtZyd7QH1PmAAElcIKOfyjtL7/g366o/o6l+Y6nPrhbjbeA5QOlcRdqii1ON7lVVVPRHPoqpj9cw6DbbRETG3gRF0rxmr7oSfA6WronLP8AYmDoklB3FXiuFVdfTCOX7gBgUz+AABDfHe3z+T3i6uyjHWKp/SmP3pkQzx4xFFnk+4m1VPssRj7FFEd/pmf3LwwopPE1i3PD9JH5vP4Zlm4tcVhi27rg+in8l++RSHtAbBDXiAAAAAAAAABieqWWJ6pAdHND+4xpH4mw3oqW0tW0P7jGkfibDeipbS1v3n3yr85PtzNll2d7LPzdPsQACllUAAAAAAAAAAAAAAJU4IdHK44ez/PNHzK3X+n/AN3T4nIPgZTzuV3w/iezN6Z/s63Xyn2keJLjRR3mtHOf2IiHpcf85sy9F/ezIDPhHsAAAAAAAAABPVIT1SA538sn3YNHfEtz08qdricsn3YNHfEtz08qdoG468LLX6y7MSfuBPBGx+q+1MAMemQwAAAAAAAAAAAAAC9XIwwdM2Nf5ht/CRXhLET4NrlX7V6lIeRhco+5nX9rnbVxjcLXPi7nXC7ydeAYxjhKy7nyS9u7kQM0hOTxfas/LH2biIAZJMZEPcdeMGQ8D+THqTiHnsRfjBWe55fgudtVjsXX7GzYp/Kq69uqmKp7H8ueuNa6j4i8Ws/1vq7H1ZlqLOMXVicbemZ2iZ6qKY/BopjammnspiF8/skHG6vXnKqscLsnxc1aZ0RM04ymiv2F/M7lMTdmY7e5UTTbjvVVVucLotbzOz1LIAO51HXExMbxPXE9rxppppjammmiN955tO28995AAAAAAPO3crs36Ltqubd2iqKqK6Z6aaoneJjwwt3pDj3kGJyPDYXVkXcszSiiKbmJt2ZuWb0x0c7o6aZntjp6VQRaN/YbuvEdCNO2xecfuyi8pLPh15NNPxprLx6mXhh/E164aryq2KSynluoyWcXlwas1rXiaefi1ov/AEcWuHNcfxtwdHguU3Kf20vdo4l6AuU70auyyY8N/b9sOem89+fOx5WMZaJ7lf3bRUXUf7IyjHS3fa+9Z6T66/dnRWniBoiqN41Zle3hxcQVcQND0UzNWrMrj/xdLnV29/xnb1R5nw/hLdWf/dVOrA+/8Xb1y/7Wn1pl9sw4xcPMvs1VfdDbx1cdVrBWa7tU/qiP1qucTeJd/XuaYaxh8LVgMkwlU1WLNdUTcuVz0TXXt0dXVHZ35RZ0THTET44F63DgS5LhtStVLdVKi4HJrVnqzSSSz8+trxFkX/j6/cQWV2SruadJ8Kgnry15Ntt5eZZJ+MAMnGLgAAAAAAAAAMT1SyxPVIDo5of3GNI/E2G9FS2lq2h/cY0j8TYb0VLaWt+8++VfnJ9uZssuzvZZ+bp9iAAUsqgAAAAAAAAAAAAABLvAWmauWBoPaN9symf7Kt12j2keJyQ5P1PO5YWhaY/+drq81mt1vj2keJLrRQv5JXfpP7IkPtLb/nlnXov75GQGejAAAAAAAAAAACeqQnqkBzv5ZPuwaO+Jbnp5U7XE5ZPuwaO+Jbnp5U7QNx14WWv1l2Yk/cCeCNj9V9qYAY9MhgAAAAAAAAAAAAAFxuRvmtNninq/Ja64j1XldrEW6Z7ZtXJir9VyHQ5yJ4E6nt6T5U+k8xv3O5YO/iJwOJqmejmX45kTPiqmmfI66xO/b0wmZoxtsbRhz6DPXSnJdEu6X7kLdKdhlZsSq0ZdzWhF9Me5f7e0yjji7r7CcLeTTrjiDjeZNnIcnv4ymiuOi5cppnudH51c0R5Ujub/ANk51jVkXIQyrS2HvxbxOp9S4exeo523dMPh6asRXH6dNryMzS4DCceE4LZpmmY53qfMs6zfEVYzNcwxVzF42/cq3quXrlc111TPbvVVVO/hegdo7HUAAAAAAAAAAAAAAAACV+D2jrGruKlP2wsRiMmy+1N/GW6uq7M+xt0eWd5nwQiheDgdpyMk4KWMddt8zGZvcnFVzPXFv2tuP0en85jbHV8yuXD1SdKWVSp3EWuFZ8LXJFPX4m0ZMwHckb7xFThVjnTpd3JPgeX3U+WTWryJlN9Q5dGT69zrKo6acJjrtmme/FNcxE+bZ8dunEarfjxq74zu9XjaWve7qs6930Ks+GUIN8rjFv4tljXjShQvGvSh92M5pcinJL4JABUimAAAAAAABieqWWJ6pAdHND+4xpH4mw3oqW0tW0P7jGkfibDeipbS1v3n3yr85PtzNll2d7LPzdPsQACllUAAAAAAAAAAAAAAJs5OlvunLI0Zv1U3b1Xms1/S6zx7WPE5T8majn8s3Sv+jaxVX/49bqzHUmDoqjlh+q/LVfZiQ40syzxDSXkpR7UgAzmYGAAAAAAAAAAT1SE9UgOd/LJ92DR3xLc9PKna4nLJ92DR3xLc9PKnaBuOvCy1+suzEn7gTwRsfqvtTADHpkMAAAAAAAAAAAAAAzTVVTXTVRVNFdM701UztMT2S7AcHNdUcQuAuR57VdpqzGm16mzKmJ6ab9uObV+l0VR4KnH5Ynk6cU6dAcWvtXm2Im1pjO6qbWJqqnanDXuq3d8X4NU96YnsZY0f3/C5b5+jryypVsoy8iefcy6HqfmfmMS6QsPTvy5HUoRzrUM5RXjay7qPSlmvPHznUtx3+ywYq56h4JYOemzF7M7vgirmWad/M7C0TE0xMTE7xvvE9bll9lQ0ni8y5NfDnWOHt1XLGRaguYbGc2neKaMXZ2pqqnsjn2ojx1QmzLxPzkHI+PpOG89ch2d8dzoAAAAAAAAAAAAAAAAH29N5Le1Fr3KMjsRPPxuJptVT72nrqq8lMTLpFhcPZwmX4fC4eiKLFm3TbtUx1RTEREfqVP5PWnPVWrM11Rfo3tYG36mw0zP/AGtcb1zHio6PzluKd+dTv17xHQh/pRvb63fMLDB9zQWv15a37I7ldJMjRXdH1O5Z2+a7qvLV6kdS9st0+hHOLXF71Rxn1Ze3682xER4ouTH7mrvp51e9U6vzbEdfdcbdr37+9cy+YllYqf0NipU/9MIr2Riv2Ii22p9Nba1T/VOT9spP9wA9x4QAAAAAAAxPVLLE9UgOjmh/cY0j8TYb0VLaWraH9xfSE/zNhvRUtpa37y75V+cn25myy7O9ln5un2IABSyqAAAAAAAAAAAAAAFgOTD/ACzdNf7LjP8A9et1UcmeTnmFvL+WRoy5dnam9cv4ame/Vcs10xH63WaOmIlMLRXKLw9UiuFVX8YxyIb6WIyWIqUnwOlH4SnmAGcjA4AAAAAAAAACeqQAc7+WT7r+jvia56aVO1xuWVH99vR1XZ9p7kf20qcoG468LLX6y7MSfmBPBGx+q+1MAMemRAAAAAAAAAAAAAAATtt0xvHbAAL7cnHj1av4DA8PdaYyLeLtxFnJcxvVdF6mOqxcmfwo/BqnrjonpjpsxxW4bZFxe5Pmq+Huo4mMrzvA1Yeu7TRFVeHuRPOt3qd/wqK4prjww45RMxO8TMT4Fv8AhFyosx07gsLp7X0Xs4ye1EW8PmluOfisPT2Rcjru0x349lHhSXwZpApUqMbuveWSWqNR+TxKfj1eKXRLgTIyY20eVa1aV5XNHNvXOmvL45Q8Wvxx1a83HhaOHHE7hxqjhLxy1BoDWGDnCZ3lWI5lVUR/B4m3PTbv25n21uumYqifHE7TDQn9E3Ki4CaJ5WfJ7jUXD/NMuxvEXI7FVeR4+xdj+6aZ3qqwWI/CpprmPYzVHsKp36pl/PJj8BjcqzzG5ZmWEvYDMcJfrsYrDYi3NFyzcoq5tVFVM9UxMTEx30laNanWpqdOSlF8DTTTXlTWaIw1qNShUcKkXGS1NNNNPyNNJnqAPQfAAAAAAAAAAAAATO0b7c7wd/wCS+E2lqtU8ZcutXbfPy7BT6sxkx1c2ifY0+WraPFEqbeFto3bYatsrPuacXJ9C4OVvJLzsqV32GveVvpWOgu7qSUV0vh5Es2/Mi3/AA2039y3BzJstuUczGVWvVGM8N257KrzdEeRvFyvmWKqp6IiJnfyPLfsnontjvMVURct1UTPRXHNme9v0NdlstdW3W2paq7zlUk5Ppefw4F5kjY/Y7JSsFip2Wgso04qK6Fl8eF+ds5gXp3xt+Y7btU9Pjl+b2MXarsZri7Fynm3Ld+umqnvTFUxL12yKDTgmuDJfJGtGaam0+HN/NgB3OgAAAAAAAAAdF9A1c7gfpGr+aLEeaiIba0/h/brtcDtI03PbfaqzMx46Yn98Nwa4b1y30tGX5k+3M2U3Vm7qs2f5dPsQACklXAAAAAAAAAAAAAAPcy/H4vKs9weZ4DEVYbHYS9Rew96nrt101RMTHlhd/I+WVZoyS1RqPRt69mNNMRXey7F0xbuT21cyuN6d+9vKiguq5sR3xcDl9Qq7lS4U0mnlwPJ+PzlqX1hu5sQKCvClu3DPJpuLWfCs14vM8y/N/ln5TFM+pdA425P/wBbM7dH7KJfKuctLEbT3Hh1bjvTXncz+yyo2LlnpDxbN6rRlyQhsstiGjrB8Pw2fLOe0i6dXLNzznb0aFwMR/pZlcmfmsffnZ/8Bcv+ULn1VLR5vt5i3jb9kNk9X2AwhxRdae0XS+/Oz/4C5f8AKFz6p9+dn/wFy/5QufVUtHH28xbxt+yGyPsDhDicfbPaLpffnZ/8Bcv+ULn1T787P/gLl/yhc+qpaH28xbxt+yGyPsDhDicfbPaLpffnZ/8AAXL/AJQufVPvzs/+AuX/AChc+qpaOft5i3jb9kNkfYHCHFI+2e0XTjlm5526EwPkzK59R+335+ZzbmJ0Bher/O1f/TUmHKx7i1fin1YbJ1ej/CD/AAi609ok/ipxSzbirrbBZtmWAw+V2sHhpsYbDYaqqqKYmqapmaqumZmZ73ZCMAWNbLZabwtM7TaZbqc3m2/G/h5C/LHY7Ld9lhZbNBQpwWSS8S6c/K/GAHhPcAAAAAAAAAAAAAAAAAAB72X5nmeUZlTjcpzHE5XjKfa38JiKrNyn86mYR9qzQOldb6xzPUWpMsnMc/zC73XG5j3eu3ev17RHPrmJ6atojp23luYqtkvO8bB/2tadP1ZSXwTy+BS7Xdl229f/AC6EKnrRi/i1n8SCsVyfNEXt/U2LzXBTPvcTTc2/Tpl8i5ycchmna1qXMaPy7Fqr9kQsYLop42xXSWUbZN8u5fziWpUwPhKq85WKC5N0vlJFbJ5N+Vfg6pxkePB0fS8Z5N+V7/xpxn9To+lZUelY9xavxb6sNg832AwhxOPWntlaPvbsv7NW4ny4Gn6zxnk3YPb2Orr8ePL6frrMjssfYuX4p9WGydHo/wAHv8IutPbKx/e24f4YXY/3dT9d4zybbO3RrK55crj/AKizw7/xAxdxr/bDZOn8PcH8VXXntFX55NlHZrKry5X/AOax97ZT8Mp+S/8AzVoRz/EHF3Gv9kNk4/h3g/iv++ptFX/vbKPhlV8lf+a845NuH6OdrG74dssj/qLOg9IGLn+K/wBkNk5WjzB6/C/757RWmnk35dHt9WYqfyMDRH7apSvoHh9lmgMox1jBYq7j7+MuxVexF6iIq2pjammIjqiOmW/ijXjizEN62Z2a2WhzpvLNZRSeWtcEV4/OVq7sJYcum1K1WOzKFRZ5POTazWT4ZPxeYALML0IN1BwH05nmq8dm9rNcdltzF3qr12zboortxXVO883eN4jfp2a/VycMpmfYapxtMd6rC25/eskL+o42xVZ6UaVO1y3MUktUXqWpcMW+BeUx9WwPhS0VZValkjupNt65LW9b4JJcL8hWv73DKu3VOMn/AMHR9Zn73DK+zVWMj/wdH1lkx6Pt7i7jb6sNg+H2AwhxRdae2Vpnk3Zdt7HVmK/OwVH1n5zybsJMbU6vv0+PLqZ/51mh2WPsXL8U+rDZOr0f4Pf4Rdae2Vdq5NsR7TWMz4Jyvo9I9evk34uJ/g9WWKvysBVH7Klqh946Q8XL8Tnywhsnnlo6wfL8Nl+ue0VKr5OOdRM9z1RgJ8NeFuU/vl6tXJz1PE+x1DlM/mXo/wCVb8emOkjFkf6sXy04nllozwjL+jJclSX/ALKfU8nTVHPjnZ/lER3+bemfmtlyTk62bOZWr2oc/jGYeirevC4KzNHdY36prqneInt2jdZwfKvpExZXpun9Mo5+OMIp9D15cqPtQ0cYRoVVU+gcsvFKcmulas+RnhatWrGEt4exRFu1bpimimmNoppjoiI8GzzBi1tt5syqkkskAHByAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//Z'"></div>
+    <div class="head">
+      <h1>Івано-Франківськ</h1>
+      <div id="time">--:--</div>
+      <div id="date"></div>
+    </div>
+  </div>
+  <dl id="metrics"></dl>
+  <p id="upd"></p>
+  <a class="brand-link" href="https://fdesign.in.ua" target="_blank" rel="noopener noreferrer" aria-label="FDesign — перейти на сайт fdesign.in.ua" title="FDesign — fdesign.in.ua"><img src="data:image/png;base64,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" alt="Логотип FDesign" width="158" height="36"></a>
+</div></aside>
+<main id="grid" aria-label="Екрани дашборду"></main>
+<nav id="bottom-nav" aria-label="Основна навігація"></nav>
+<div id="edge-swipe-left" class="edge-swipe" aria-hidden="true"></div>
+<div id="edge-swipe-right" class="edge-swipe" aria-hidden="true"></div>
+<dialog id="dlg">
+  <header><b id="dt"></b><span class="tools"><a id="dl" target="_blank" rel="noopener" style="color:var(--muted);font-size:13px">У новій вкладці</a><button onclick="dlg.close()">✕ Закрити</button></span></header>
+  <iframe id="df" title="Розгорнутий блок"></iframe>
+  <div id="dc" class="body" style="display:none;font-size:15px"></div>
+</dialog>
+<script>
+const LAT=48.9226, LON=24.7111, $=id=>document.getElementById(id);
+
+/* ЛІВА ПАНЕЛЬ. Додати показник: рядок [ключ,назва], далі set(ключ,значення). '#...' створює заголовок розділу */
+const METRICS=[['#','Погода'],['temp','Температура'],['feel','Відчувається як'],['hum','Вологість'],['rain','Ймовірність опадів'],['press','Тиск'],['wind','Вітер'],['aqi','Якість повітря'],['pm','PM2.5'],['sun','Схід / захід'],
+ ['#','Космос і небо'],['kp','Магнітні бурі'],['moon','Фаза Місяця'],
+ ['#','COVID-19'],['covUA','Україна'],
+ ['#','Втрати РФ (особовий склад)'],['ruAll','За весь час'],['ruDay','За минулу добу']];
+$('metrics').innerHTML=METRICS.map(([k,n])=>k==='#'?`<div class="h">${n}</div>`:`<div><dt>${n}</dt><dd id="m-${k}">…</dd></div>`).join('');
+const set=(k,v)=>{const e=$('m-'+k);if(e)e.textContent=v};
+
+/* БЛОКИ. z = початковий масштаб, % */
+const windy=o=>`https://embed.windy.com/embed2.html?lat=${LAT}&lon=${LON}&zoom=8&level=surface&overlay=${o}&marker=true&metricWind=m%2Fs&metricTemp=%C2%B0C`;
+const AIR='https://www.saveecobot.com/maps#16/48.9279/24.7086/aqi//device_23166';
+const OUT='https://svitlobot.in.ua/map?lat=48.922600&lng=24.711100&zoom=12';
+const B={
+ alerts:{t:'Тривоги',src:'https://alerts.in.ua/',link:'https://alerts.in.ua/',z:50,fl:1},
+ horo:{t:'Гороскоп на сьогодні',own:true,noexp:true,noscale:true,fl:'0 0 auto'},
+ day:{t:'Цей день',own:true,noexp:true,noscale:true,fl:'0 0 auto'},
+ fx:{t:'Курси',own:true,link:'https://bank.gov.ua/',fl:0.7,noscale:true},
+ out:{t:'Вимкнення світла',src:OUT,link:OUT,z:50,fl:1,credit:'Мапа та дані — <a href="https://svitlobot.in.ua/" target="_blank" rel="noopener">СвітлоБот</a>'},
+ traffic:{t:'Затори',src:`https://embed.waze.com/iframe?zoom=13&lat=${LAT}&lon=${LON}`,link:'https://www.waze.com/live-map',z:100,fl:1.8},
+ air:{t:'Стан повітря',src:AIR,link:AIR,z:25},
+ weather:{t:'Погода',src:windy('temp'),link:'https://www.windy.com/?48.923,24.711,9',z:100},
+ transit:{t:'Графік',own:true,noexp:true,noscale:true,src:'https://if.rozklad.in.ua/',link:'https://if.rozklad.in.ua/',fl:'0 0 auto'},
+ quake:{t:'Сейсмоактивність',own:true,z:100,link:'https://www.emsc-csem.org/Earthquake_map/',credit:'Дані — <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener">USGS</a>, M2.5+ за 30 днів, радіус 1500 км'}
+};
+const COLS=[['day','horo','fx'],['transit','traffic'],['alerts','out'],['air','weather','quake']]; // екрани 2–5
+const ZS=[25,35,50,75,100];
+const SIGNS=[['Aries','♈','Овен'],['Taurus','♉','Телець'],['Gemini','♊','Близнюки'],['Cancer','♋','Рак'],['Leo','♌','Лев'],['Virgo','♍','Діва'],['Libra','♎','Терези'],['Scorpio','♏','Скорпіон'],['Sagittarius','♐','Стрілець'],['Capricorn','♑','Козоріг'],['Aquarius','♒','Водолій'],['Pisces','♓','Риби']];
+const inner=(id,b)=>!b.own?`<div class="zoom"><iframe id="f-${id}" src="${b.src}" title="${b.t}" loading="lazy" allowfullscreen></iframe>${id==='traffic'?'<div id="tt" style="display:none;position:absolute;inset:0"></div>':''}</div>`
+  :id==='fx'?'<div class="body fx-compact" id="fx" aria-live="polite">Завантаження курсів…</div>'
+  :id==='transit'?'<div class="body"><button type="button" class="row transit-link" onclick="expand(\'transit\')" title="Відкрити розклад автобусів і тролейбусів у модальному вікні"><span class="transit-label"><svg width="24" height="24" viewBox="0 0 24 24" fill="#111" aria-hidden="true"><path d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4S4 2.5 4 6v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14 9 14.67 9 15.5 8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM18 12H6V6h12v6z"/></svg>Графік руху транспорту</span><span class="ext" aria-hidden="true">⤢</span></button></div>'
+  :id==='horo'?`<div class="body"><div class="signs">${SIGNS.map(([e,n,u])=>`<button class="sign" title="${u}" onclick="horo('${e}','${u}')"><span>${n}\uFE0E</span>${u}</button>`).join('')}</div></div>`
+  :id==='day'?`<div class="body"><button class="row" onclick="dayModal()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Свята та історичні дати</button><button class="row" onclick="namesModal()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16.5c1.5 1 2.8 1 3.5 0s2.5-1 3.5 0 2.5 1 3.5 0 2.5-1 3.5 0M12 12V9M12 9c-1 0-1.5-.8-1.5-1.5S11.5 5 12 4c.5 1 1.5 1.8 1.5 2.5S13 9 12 9z"/></svg>Іменинники сьогодні</button></div>`
+  :'<div class="zoom"><div id="f-quake"></div></div>';
+$('grid').innerHTML=COLS.map(c=>`<div class="col mobile-screen" data-screen="${COLS.indexOf(c)+1}">${c.map(id=>{const b=B[id];
+ return `<section class="${(b.fl==='0 0 auto'?'compact':'')+(id==='transit'?' one':'')+(id==='fx'?' fx-section':'')}" style="flex:${b.fl||1}"><header>${b.t}<span class="tools">${id==='traffic'?'<select title="Джерело" onchange="trafficMode(this.value)"><option value="waze">Waze</option><option value="tomtom">TomTom</option></select>':''}${id==='alerts'?'<select title="Джерело карти" onchange="alertsMode(this.value)"><option value="classic">Класична</option><option value="neptun">Neptun</option><option value="uaalarm">Ukraine Alarm</option></select>':''}${b.noscale?'':`<select title="Масштаб вмісту" onchange="scaleF('${id}',this.value)">${ZS.map(z=>`<option value="${z}"${z===b.z?' selected':''}>${z}%</option>`).join('')}</select>`}${b.noexp?'':`<button onclick="expand('${id}')">⤢ Розкрити</button>`}</span></header>${inner(id,b)}${id==='alerts'?'<div class="src" id="nepcr" style="display:none"><a href="https://neptun.in.ua/" target="_blank" rel="noopener">Дані: Карта повітряних тривог — NEPTUN</a>. Не замінює офіційні сигнали тривоги.</div>':''}${b.credit?`<div class="src">${b.credit}</div>`:''}</section>`}).join('')}</div>`).join('');
+const ALERT_SRC={classic:'https://alerts.in.ua/',neptun:'https://neptun.in.ua/embed/map?lang=uk',uaalarm:'https://map.ukrainealarm.com/'};
+const ALERT_LINK={classic:ALERT_SRC.classic,neptun:'https://neptun.in.ua/',uaalarm:ALERT_SRC.uaalarm};
+function alertsMode(v){
+  B.alerts.src=ALERT_SRC[v];B.alerts.link=ALERT_LINK[v];
+  $('f-alerts').src=ALERT_SRC[v];
+  $('nepcr').style.display=v==='neptun'?'':'none'; // умова NEPTUN: видима атрибуція
+}
+let ttMap;
+function trafficMode(v){
+  const f=$('f-traffic'),m=$('tt'),sel=document.querySelector('select[onchange*="trafficMode"]');
+  if(v==='waze'){m.style.display='none';f.style.display='';return}
+  let key='';try{key=localStorage.getItem('ttkey')||''}catch(e){}
+  if(!key){
+    key=(prompt('Вставте безкоштовний ключ TomTom (developer.tomtom.com):')||'').trim();
+    if(!key){sel.value='waze';return}
+    try{localStorage.setItem('ttkey',key)}catch(e){}
+  }
+  f.style.display='none';m.style.display='block';
+  if(!ttMap){
+    if(typeof L==='undefined'){m.textContent='Не завантажилась бібліотека карти.';return}
+    ttMap=L.map('tt').setView([LAT,LON],13);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:18,attribution:'Esri, © OpenStreetMap contributors'}).addTo(ttMap);
+    L.tileLayer('https://api.tomtom.com/traffic/map/4/tile/flow/relative/{z}/{x}/{y}.png?key='+encodeURIComponent(key),{maxZoom:18,attribution:'© TomTom'}).addTo(ttMap);
+    new ResizeObserver(()=>ttMap.invalidateSize()).observe(m);
+  }
+}
+function scaleF(id,v){const f=$('f-'+id),k=v/100;f.style.width=f.style.height=100/k+'%';f.style.transform=`scale(${k})`}
+Object.keys(B).forEach(id=>{if(!B[id].noscale)scaleF(id,B[id].z)});
+function expand(id){const b=B[id];
+  if(id==='fx'){currencyModal();return}
+  if(b.own&&!b.src){window.open(b.link,'_blank','noopener');return}
+  $('dt').textContent=b.t;$('dl').href=b.link;$('dl').style.display='';$('dc').style.display='none';$('df').style.display='';$('df').src=b.src;$('dlg').showModal()}
+$('dlg').addEventListener('close',()=>$('df').src='about:blank');
+
+/* Переклад (MyMemory, безкоштовно) з запасом на оригінал */
+async function tr(t){
+  const parts=t.match(/[^.!?]+[.!?]*\s*/g)||[t],ch=[];let c='';
+  parts.forEach(x=>{if((c+x).length>450){ch.push(c);c=x}else c+=x});ch.push(c);
+  try{
+    const o=await Promise.all(ch.map(q=>get('https://api.mymemory.translated.net/get?langpair=en|uk&q='+encodeURIComponent(q)).then(j=>j.responseData.translatedText)));
+    return o.join(' ');
+  }catch(e){return t}
+}
+/* Гороскоп */
+const HZ={};
+const HZ_SRC=[
+ sg=>`https://horoscope-app-api.vercel.app/api/v1/get-horoscope/daily?sign=${sg}&day=TODAY`,
+ sg=>`https://ohmanda.com/api/horoscope/${sg.toLowerCase()}/`,
+ sg=>`https://freehoroscopeapi.com/api/v1/get-horoscope/daily?sign=${sg.toLowerCase()}`];
+const pick=j=>{const d=j&&j.data!==undefined?j.data:j;return d&&(d.horoscope_data||d.horoscope||d.description)};
+async function horo(sign,name){
+  $('dt').textContent='Гороскоп на сьогодні: '+name;
+  $('dl').style.display='none';$('df').style.display='none';$('dc').style.display='block';
+  const box=$('dc'),key=sign+new Date().toDateString();
+  box.style.whiteSpace='pre-line';box.textContent='Завантаження…';$('dlg').showModal();
+  if(HZ[key]){box.textContent=HZ[key];return}
+  for(const src of HZ_SRC){
+    try{
+      const t=pick(await get(src(sign)));
+      if(!t)continue;
+      HZ[key]=`${await tr(t)}\n\n(Розважальний текст, переклад автоматичний.)`;box.style.whiteSpace='pre-line';box.textContent=HZ[key];return;
+    }catch(e){console.warn('horoscope source failed',e)}
+  }
+  box.textContent='Джерела гороскопу зараз недоступні (деталі в консолі браузера).';
+}
+/* Календар свят. Постійні дати + перехідні обчислюються для вибраного року.
+   Вказані ДАТИ СВЯТ, а не автоматично встановлені вихідні під час воєнного стану. */
+const DAYS_UA={
+ '01-01':['Новий рік (святковий день за ст. 73 КЗпП)'],
+ '01-22':['День Соборності України'],
+ '01-29':['День пам’яті героїв Крут'],
+ '02-16':['День єднання'],
+ '02-20':['День Героїв Небесної Сотні'],
+ '02-24':['Річниця початку повномасштабного вторгнення Росії в Україну (2022)'],
+ '03-08':['Міжнародний жіночий день (святковий день за ст. 73 КЗпП)'],
+ '03-09':['День народження Тараса Шевченка'],
+ '03-14':['День українського добровольця'],
+ '04-26':['День пам’яті Чорнобильської трагедії'],
+ '05-01':['День праці (святковий день за ст. 73 КЗпП)'],
+ '05-08':['День пам’яті та перемоги над нацизмом у Другій світовій війні 1939–1945 років'],
+ '05-09':['День Європи в Україні'],
+ '05-15':['День сім’ї в Україні'],
+ '05-18':['День пам’яті жертв геноциду кримськотатарського народу'],
+ '06-22':['День скорботи і вшанування пам’яті жертв війни в Україні'],
+ '06-28':['День Конституції України (святковий день за ст. 73 КЗпП)'],
+ '07-15':['День Української Державності (святковий день за ст. 73 КЗпП)'],
+ '07-27':['День медичних працівників України'],
+ '08-23':['День Державного Прапора України'],
+ '08-24':['День Незалежності України (святковий день за ст. 73 КЗпП)'],
+ '08-29':['День пам’яті захисників України, які загинули в боротьбі за незалежність'],
+ '09-29':['День пам’яті жертв Бабиного Яру'],
+ '10-01':['День захисників і захисниць України (святковий день за ст. 73 КЗпП)'],
+ '10-27':['День української писемності та мови'],
+ '11-20':['День захисту дітей в Україні (перенесено з 1 червня)'],
+ '11-21':['День Гідності та Свободи'],
+ '12-06':['День Збройних сил України'],
+ '12-25':['Різдво Христове (святковий день за ст. 73 КЗпП)'],
+ '12-04':['День ракетних військ і артилерії України'],
+ '12-05':['День працівників статистики України'],
+ '12-07':['День місцевого самоврядування'],
+ '12-10':['День прав людини (відзначається в Україні)'],
+ '12-11':['День пам’яті євреїв Криму та кримчаків, загиблих під час Другої світової війни'],
+ '12-12':['День Сухопутних військ України'],
+ '12-13':['День благодійництва'],
+ '12-14':['День вшанування учасників ліквідації наслідків аварії на ЧАЕС'],
+ '12-15':['День працівників суду'],
+ '12-17':['День працівника державної виконавчої служби'],
+ '12-19':['День адвокатури (офіційне професійне свято, Указ Президента №1121/2002)'],
+ '12-22':['День енергетика','День працівників дипломатичної служби України'],
+ '12-24':['День працівників архівних установ']
+};
+const DAYS_REL={
+ '01-01':['Обрізання Господнє; пам’ять святого Василія Великого'],
+ '01-05':['Навечір’я Богоявлення (Водохресний Святвечір)'],
+ '01-06':['Богоявлення Господнє (Водохреще)'],
+ '01-07':['Собор святого Івана Хрестителя'],
+ '02-02':['Стрітення Господнє'],
+ '03-25':['Благовіщення Пресвятої Богородиці'],
+ '04-23':['День святого великомученика Юрія Переможця'],
+ '05-21':['Святих рівноапостольних Костянтина і Олени'],
+ '06-24':['Різдво святого Івана Хрестителя'],
+ '06-29':['Святих апостолів Петра і Павла'],
+ '07-20':['Пророка Іллі'],
+ '08-01':['Винесення чесних древ Животворчого Хреста (Медовий Спас)'],
+ '08-06':['Преображення Господнє (Яблучний Спас)'],
+ '08-15':['Успіння Пресвятої Богородиці'],
+ '08-29':['Усікновення голови святого Івана Хрестителя'],
+ '09-01':['Початок церковного року (індикт)'],
+ '09-08':['Різдво Пресвятої Богородиці'],
+ '09-14':['Воздвиження Чесного Хреста Господнього'],
+ '10-01':['Покрова Пресвятої Богородиці'],
+ '11-08':['Собор Архистратига Михаїла та інших безплотних сил'],
+ '11-21':['Введення в храм Пресвятої Богородиці'],
+ '11-30':['День святого апостола Андрія Первозваного'],
+ '12-06':['День святого Миколая Чудотворця'],
+ '12-09':['Зачаття Пресвятої Богородиці святою Анною'],
+ '12-24':['Навечір’я Різдва Христового (Святвечір)'],
+ '12-25':['Різдво Христове'],
+ '12-26':['Собор Пресвятої Богородиці'],
+ '12-31':['Пам’ять преподобної Меланії Римлянки (Маланка)'],
+ '12-01':['Пам’ять святого пророка Наума'],
+ '12-02':['Пам’ять святого пророка Аввакума'],
+ '12-03':['Пам’ять святого пророка Софонії'],
+ '12-04':['Пам’ять великомучениці Варвари та преподобного Івана Дамаскина'],
+ '12-05':['Пам’ять преподобного Сави Освященного'],
+ '12-07':['Пам’ять святителя Амвросія Медіоланського'],
+ '12-08':['Пам’ять преподобного Патапія'],
+ '12-10':['Пам’ять мучеників Мини, Єрмогена та Євграфа'],
+ '12-11':['Пам’ять преподобного Даниїла Стовпника'],
+ '12-12':['Пам’ять святителя Спиридона Тримифунтського'],
+ '12-13':['Пам’ять мучеників Євстратія, Авксентія, Євгенія, Мардарія та Ореста; мучениці Лукії'],
+ '12-14':['Пам’ять мучеників Тирса, Левкія, Филимона та інших'],
+ '12-15':['Пам’ять священномученика Єлевтерія'],
+ '12-16':['Пам’ять святого пророка Аггея'],
+ '12-17':['Пам’ять святого пророка Даниїла та трьох юнаків Ананії, Азарії і Мисаїла'],
+ '12-18':['Пам’ять мученика Севастіана та його сподвижників'],
+ '12-19':['Пам’ять святого мученика Воніфатія (Боніфатія) Тарсійського','Пам’ять преподобного Іллі Муромця, Києво-Печерського'],
+ '12-20':['Пам’ять священномученика Ігнатія Богоносця; передсвяття Різдва'],
+ '12-21':['Пам’ять мучениці Юліанії; передсвяття Різдва'],
+ '12-22':['Пам’ять великомучениці Анастасії; передсвяття Різдва'],
+ '12-23':['Пам’ять десятьох мучеників Критських; передсвяття Різдва'],
+ '12-27':['Пам’ять святого апостола, первомученика й архідиякона Стефана'],
+ '12-28':['Пам’ять двадцяти тисяч мучеників, спалених у Нікомидії'],
+ '12-29':['Пам’ять святих немовлят, убитих у Вифлеємі'],
+ '12-30':['Пам’ять мучениці Анісії та преподобного Зотика']
+};
+const DAYS_INT={
+ '01-04':['Всесвітній день абетки Брайля'],
+ '01-24':['Міжнародний день освіти'],
+ '01-27':['Міжнародний день пам’яті жертв Голокосту'],
+ '02-04':['Всесвітній день боротьби проти раку'],
+ '02-11':['Міжнародний день жінок і дівчат у науці'],
+ '02-13':['Всесвітній день радіо'],
+ '02-20':['Всесвітній день соціальної справедливості'],
+ '02-21':['Міжнародний день рідної мови'],
+ '03-03':['Всесвітній день дикої природи'],
+ '03-08':['Міжнародний жіночий день'],
+ '03-20':['Міжнародний день щастя'],
+ '03-21':['Міжнародний день боротьби за ліквідацію расової дискримінації','Всесвітній день поезії'],
+ '03-22':['Всесвітній день водних ресурсів'],
+ '03-24':['Всесвітній день боротьби проти туберкульозу'],
+ '04-02':['Всесвітній день поширення інформації про аутизм'],
+ '04-07':['Всесвітній день здоров’я'],
+ '04-12':['Міжнародний день польоту людини в космос'],
+ '04-22':['Міжнародний день Матері-Землі'],
+ '04-23':['Всесвітній день книги й авторського права'],
+ '05-03':['Всесвітній день свободи преси'],
+ '05-15':['Міжнародний день сім’ї'],
+ '05-17':['Всесвітній день електрозв’язку та інформаційного суспільства'],
+ '05-20':['Всесвітній день бджіл'],
+ '05-21':['Всесвітній день культурного різноманіття'],
+ '05-22':['Міжнародний день біологічного різноманіття'],
+ '05-31':['Всесвітній день без тютюну'],
+ '06-05':['Всесвітній день довкілля'],
+ '06-08':['Всесвітній день океанів'],
+ '06-12':['Всесвітній день боротьби з дитячою працею'],
+ '06-14':['Всесвітній день донора крові'],
+ '06-20':['Всесвітній день біженців'],
+ '06-26':['Міжнародний день боротьби зі зловживанням наркотиками й незаконним обігом'],
+ '07-11':['Всесвітній день народонаселення'],
+ '07-18':['Міжнародний день Нельсона Мандели'],
+ '07-30':['Міжнародний день дружби','Всесвітній день боротьби з торгівлею людьми'],
+ '08-09':['Міжнародний день корінних народів світу'],
+ '08-12':['Міжнародний день молоді'],
+ '08-19':['Всесвітній день гуманітарної допомоги'],
+ '09-08':['Міжнародний день грамотності'],
+ '09-15':['Міжнародний день демократії'],
+ '09-21':['Міжнародний день миру'],
+ '09-27':['Всесвітній день туризму'],
+ '10-01':['Міжнародний день людей похилого віку'],
+ '10-02':['Міжнародний день ненасильства'],
+ '10-05':['Всесвітній день учителів'],
+ '10-10':['Всесвітній день психічного здоров’я'],
+ '10-16':['Всесвітній день продовольства'],
+ '10-17':['Міжнародний день боротьби за ліквідацію бідності'],
+ '10-24':['День Організації Об’єднаних Націй'],
+ '11-05':['Всесвітній день поширення інформації про цунамі'],
+ '11-10':['Всесвітній день науки в ім’я миру та розвитку'],
+ '11-14':['Всесвітній день боротьби з діабетом'],
+ '11-16':['Міжнародний день толерантності'],
+ '11-20':['Всесвітній день дитини'],
+ '11-25':['Міжнародний день боротьби за ліквідацію насильства щодо жінок'],
+ '12-01':['Всесвітній день боротьби зі СНІДом'],
+ '12-03':['Міжнародний день людей з інвалідністю'],
+ '12-05':['Міжнародний день волонтера'],
+ '12-09':['Міжнародний день боротьби з корупцією'],
+ '12-10':['День прав людини'],
+ '12-11':['Міжнародний день гір'],
+ '12-18':['Міжнародний день мігранта','Всесвітній день арабської мови'],
+ '12-20':['Міжнародний день людської солідарності'],
+ '09-12':['День співробітництва Південь–Південь ООН (офіційна дата ООН)'],
+ '12-02':['Міжнародний день боротьби за скасування рабства'],
+ '12-04':['Міжнародний день банків (ООН)','Міжнародний день протидії одностороннім примусовим заходам (ООН)'],
+ '12-07':['Міжнародний день цивільної авіації (ООН)'],
+ '12-12':['Міжнародний день нейтралітету (ООН)','Міжнародний день загального охоплення послугами охорони здоров’я (ООН)'],
+ '12-14':['Міжнародний день боротьби з колоніалізмом у всіх його формах і проявах (ООН)'],
+ '12-15':['Всесвітній день тюркської мовної сім’ї (ЮНЕСКО)'],
+ '12-19':['Міжнародний день допомоги бідним (поширена неофіційна дата; не є міжнародним днем ООН)'],
+ '12-21':['Всесвітній день баскетболу (ООН)','Всесвітній день медитації (ООН)'],
+ '12-24':['Міжнародний день протидії кіберзлочинності (ООН)'],
+ '12-27':['Міжнародний день протиепідемічної готовності (ООН)']
+};
+const lst=a=>a&&a.length?'<ul>'+a.map(x=>`<li>${escapeHtml(x)}</li>`).join('')+'</ul>':'<p>На вибрану дату записів немає.</p>';
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Дата православного Великодня за юліанською пасхалією (1900–2099 роки), у григоріанських датах. */
+function orthodoxEaster(year){
+ const a=year%4,b=year%7,c=year%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7;
+ const julianMonth=Math.floor((d+e+114)/31),julianDay=(d+e+114)%31+1;
+ return new Date(Date.UTC(year,julianMonth-1,julianDay+13));
+}
+const isoUTC=d=>d.toISOString().slice(0,10);
+const addDays=(date,offset)=>new Date(date.getTime()+offset*86400000);
+function holidaysOn(date){
+ const key=date.slice(5),year=Number(date.slice(0,4)),d=new Date(date+'T12:00:00Z');
+ const ua=[...(DAYS_UA[key]||[])],rel=[...(DAYS_REL[key]||[])],intl=[...(DAYS_INT[key]||[])];
+ if(year>=2026&&key==='12-19')intl.unshift('Міжнародний день визнання заслуг жінок, які розшукують зниклих безвісти (ООН, резолюція A/RES/80/301; уперше 2026 року)');
+ const weekday=d.getUTCDay(),day=d.getUTCDate(),month=d.getUTCMonth()+1;
+ if(month===11&&weekday===6&&day>=22&&day<=28)ua.push('День пам’яті жертв голодоморів (четверта субота листопада)');
+ if(month===10&&weekday===0&&day<=7)ua.push('День працівників освіти (перша неділя жовтня)');
+ if(month===5&&weekday===0&&day>=8&&day<=14)ua.push('День матері в Україні (друга неділя травня)');
+ if(month===6&&weekday===0&&day>=15&&day<=21)ua.push('День батька в Україні (третя неділя червня)');
+ const pascha=orthodoxEaster(year);
+ if(date===isoUTC(addDays(pascha,-7)))rel.push('Вхід Господній у Єрусалим (Вербна неділя)');
+ if(date===isoUTC(addDays(pascha,-2)))rel.push('Велика п’ятниця');
+ if(date===isoUTC(pascha)){rel.push('Великдень (Воскресіння Христове)');ua.push('Великдень (святковий день за ст. 73 КЗпП)')}
+ if(date===isoUTC(addDays(pascha,39)))rel.push('Вознесіння Господнє');
+ if(date===isoUTC(addDays(pascha,49))){rel.push('Свята Трійця (П’ятидесятниця)');ua.push('Трійця (святковий день за ст. 73 КЗпП)')}
+ return {ua,rel,intl};
+}
+async function history(mm,dd){
+ for(const [lang,translate] of [['uk',false],['en',true]]){
+  try{
+   const j=await get(`https://${lang}.wikipedia.org/api/rest_v1/feed/onthisday/events/${mm}/${dd}`);
+   const all=Array.isArray(j.events)?j.events:[];
+   if(!all.length)continue;
+   const events=all.slice().sort((a,b)=>a.year-b.year).filter((_,i,a)=>i%Math.max(1,Math.ceil(a.length/10))===0).slice(0,10);
+   const tx=translate?await Promise.all(events.map(e=>tr(e.text))):events.map(e=>e.text);
+   return '<ul>'+events.map((e,i)=>`<li><span class="y">${escapeHtml(e.year)}</span> — ${escapeHtml(tx[i])}</li>`).join('')+'</ul>'+(translate?'<p class="src">Джерело: Wikipedia, переклад автоматичний.</p>':'<p class="src">Джерело: Вікіпедія.</p>');
+  }catch(e){console.warn('Wikipedia historical events unavailable',e)}
+ }
+ return '<p>Історичні події зараз недоступні (перевірте інтернет-з’єднання).</p>';
+}
+
+/* Повний перелік іменин за новоюліанським календарем, 366 дат (включно з 29 лютого).
+   Джерело: mycalendar.com.ua/name-days/2026; 26 червня звірено окремо, 29 лютого з календарем 2024. */
+const NAMEDAYS=Object.fromEntries(`01-01|Богдан, В’ячеслав, Василь, Григорій, Іван, Микола, Михайло, Олександр, Петро, Яків, Емілія
+01-02|Василь, Марк, Петро, Сергій, Уляна
+01-03|Гордій, Ірина
+01-04|Артем, Денис, Микола, Олександр, Остап, Павло, Семен, Станіслав, Степан, Яків
+01-05|Григорій, Йосип, Матвій, Роман, Сергій, Євгенія, Тетяна
+01-06|Іван
+01-07|Афанасій, Василь, Іван
+01-08|Антон, Віктор, Володимир, Георгій, Григорій, Дмитро, Євген, Ілля, Михайло, Василиса
+01-09|Захар, Павло, Петро, Пилип, Антоніна
+01-10|Анатолій, Григорій, Макар, Павло, Петро
+01-11|Віталій, Володимир, Йосип, Микола, Михайло, Степан, Федір
+01-12|Ілля, Макар, Петро, Тетяна
+01-13|Афанасій, Максим, Петро, Яків
+01-14|Адам, Андрій, Давид, Іван, Ілля, Йосип, Макар, Марк, Павло, Сергій, Степан, Ніна
+01-15|Гаврило, Іван, Михайло, Павло, Олена
+01-16|Іван, Максим, Петро, Симон, Неоніла
+01-17|Антон, Віктор, Георгій, Іван, Павло, Антоніна
+01-18|Афанасій, Володимир, Дмитро, Євген, Кирило, Максим, Микола, Михайло, Олександр, Сергій, Марія, Оксана
+01-19|Антон, Макар, Микола, Петро, Федір
+01-20|Павло, Семен, Інна
+01-21|Євген, Іван, Ілля, Максим, Анастасія, Ганна
+01-22|Георгій, Іван, Леонтій, Макар, Микола, Петро, Тимофій, Анастасія
+01-23|Володимир, Геннадій, Іван, Федір, Катерина
+01-24|Денис, Іван, Микола, Павло, Тимофій, Ксенія
+01-25|Анатолій, Борис, Василь, Віталій, Володимир, Григорій, Дмитро, Олександр, Петро
+01-26|Аркадій, Іван, Петро, Семен, Федір, Марія
+01-27|Дмитро, Іван, Петро
+01-28|Володимир, Георгій, Ольга
+01-29|Дмитро, Іван, Костянтин, Роман
+01-30|Василь, Володимир, Григорій, Іван, Максим
+01-31|Віктор, Іван, Ілля, Микита
+02-01|Василь, Микола, Петро, Семен, Тимофій
+02-02|Василь
+02-03|Василь, Володимир, Іван, Микола, Михайло, Павло, Роман, Семен, Тимофій, Ганна
+02-04|Андрій, Аркадій, Борис, Василь, Георгій, Дмитро, Іван, Кирило, Микола, Михайло, Олександр, Олексій, Петро, Сергій, Федір, Ганна, Катерина
+02-05|Антон, Макар, Михайло, Василиса, Олександра
+02-06|Анатолій, Василь, Дмитро, Іван, Максим, Олександр, Марія, Христина
+02-07|Олександр, Олексій, Петро
+02-08|Андрій, Олександр, Петро, Семен, Сергій, Степан, Федір
+02-09|Василь, Геннадій, Іван
+02-10|Антон, Аркадій, Василь, Геннадій, Григорій, Іван, Валентина, Галина, Ганна
+02-11|Всеволод, Дмитро
+02-12|Антон, Євген, Олексій, Марія
+02-13|Василь, Володимир, Євген, Іван, Микола, Михайло, Павло, Тимофій, Віра, Ганна, Зоя, Ірина, Світлана
+02-14|Георгій, Кирило, Костянтин, Михайло
+02-15|Іван, Микола, Михайло, Олексій, Павло, Петро, Семен, Софія
+02-16|Данило, Ілля, Макар, Павло
+02-17|Микола, Михайло, Павло, Роман, Теодор, Федір, Ганна, Марія
+02-18|Василь, Віктор, Володимир, Кузьма, Лев, Павло
+02-19|Богдан, Дмитро, Євген, Макар, Максим, Микита, Федір
+02-20|Антон, Афанасій, Василь, Гнат, Давид, Денис, Іван, Лев, Леонтій, Лука, Микола, Сергій, Федір, Ярослав
+02-21|Георгій, Григорій, Данило, Захар, Іван, Костянтин, Олександр, Остап, Павло, Тимофій, Ольга
+02-22|Андрій, Афанасій, Віктор, Володимир, Іван, Йосип, Микола, Михайло, Сергій, Степан, Федір, Варвара, Єлизавета, Ірина
+02-23|Дем’ян, Іван, Микола, Михайло, Олександр, Олексій, Сергій
+02-24|Іван, Іларіон
+02-25|Антон, Євген, Олександр, Тарас, Федір
+02-26|Іван, Микола, Петро, Сергій, Ганна
+02-27|Макар, Михайло, Петро, Степан, Тимофій, Яків
+02-28|Арсеній, Василь, Микола, Нестор, Кіра, Марина
+02-29|Антон, Василь, Веніамін, Іван, Касіян, Михайло, Нестор, Олександр, Петро, Ян, Олександра, Анна, Антоніна, Дарина, Євдокія, Мотрона, Надія, Ольга
+03-01|Антон, Василь, Іван, Михайло, Нестор, Олександр, Петро, Антоніна, Ганна, Дарина, Надія, Олександра, Ольга
+03-02|Арсеній, Богдан, Йосип, Микола, Сава
+03-03|Михайло, Марта
+03-04|В’ячеслав, Василь, Георгій, Григорій, Данило, Олександр, Павло, Яків, Уляна
+03-05|Адріан, Георгій, Давид, Іван, Кирило, Костянтин, Лука, Марк, Микола, Федір, Іраїда
+03-06|Аркадій, Костянтин, Максим, Федір, Юліан, Олена
+03-07|Василь, Євген, Микола, Нестор, Павло, Антоніна, Ганна, Катерина, Марія, Надія, Оксана
+03-08|Афанасій, Володимир, Іван
+03-09|Афанасій, Валерій, Дмитро, Іван, Кирило, Леонтій, Микола, Михайло, Олександр, Олексій, Петро, Сергій, Тарас, Наталя, Олександра
+03-10|Віктор, Георгій, Денис, Дмитро, Іван, Леонід, Марк, Михайло, Павло, Анастасія, Василиса, Галина
+03-11|Василь, Георгій, Іван, Юхим
+03-12|Володимир, Григорій, Дмитро, Іван, Костянтин, Олександр, Семен, Сергій
+03-13|Григорій, Микола, Михайло, Олександр, Христина
+03-14|Михайло, Ростислав
+03-15|Денис, Еммануїл, Михайло, Олександр, Олексій, Тимофій
+03-16|Денис, Іван, Олександр, Павло, Роман
+03-17|Віктор, Гаврило, Макар, Олександр, Олексій, Павло
+03-18|Данило, Дмитро, Кирило, Трохим, Наталя
+03-19|Дмитро, Іван, Дарія, Софія
+03-20|Василь, Віктор, Іван, Максим, Микита, Сергій, Клавдія, Марія, Олександра, Світлана, Уляна
+03-21|Володимир, Кирило, Яків
+03-22|Василь, Василина, Дарина, Таїсія
+03-23|Василь, Георгій, Ілля, Макар, Олексій, Сергій, Анастасія, Варвара, Лідія
+03-24|Володимир, Захар, Петро, Степан, Яків
+03-25|Сава, Тихон
+03-26|Василь, Гаврило, Степан, Алла, Ганна, Лариса
+03-27|Іван, Макар, Олександр, Павло
+03-28|Василь, Іван, Ілля, Микола, Степан
+03-29|Іван, Кирило, Марк, Михайло, Пилип
+03-30|Захар, Іван
+03-31|Веніамін, Іван, Йосип, Ганна
+04-01|Іван, Макар, Сергій, Юхим, Марія
+04-02|Георгій, Григорій, Юхим
+04-03|Мартин, Микита, Феодосія
+04-04|Георгій, Іван, Йосип, Микита, Микола, Федір, Марія
+04-05|Георгій, Марк, Микола, Олексій, Платон, Семен
+04-06|Григорій, Іван, Павло, Петро, Яків
+04-07|Аркадій, Георгій, Данило, Петро, Євдокія
+04-08|Іван, Сергій, Марія
+04-09|Вадим, Гаврило
+04-10|Григорій, Дмитро, Максим, Олександр, Федір, Яків
+04-11|Іван, Микола, Петро, Юхим, Яків
+04-12|Василь, Давид, Іван, Сергій, Марія, Марфа
+04-13|Георгій, Дмитро
+04-14|Антон, Валентин, Іван, Мартин, Олександр
+04-15|Андрій, Віктор, Леонід, Олександр, Трохим, Федір, Анастасія, Василиса
+04-16|Леонід, Михайло, Павло, Василина, Галина, Ірина, Ніка
+04-17|Іван, Михайло, Олександр, Семен, Федір
+04-18|Антон, Василь, Віктор, Іван, Тамара
+04-19|Віктор, Георгій, Іван, Семен
+04-20|Гаврило, Григорій, Микола, Олександр, Федір
+04-21|Денис, Іван, Максим, Микола, Олександр, Олексій, Федір, Яків
+04-22|Віталій, Всеволод, Гаврило, Дмитро, Остап, Платон, Федір
+04-23|Анатолій, Валерій, Георгій, Іван, Олександра, Софія
+04-24|Валентин, Інокентій, Леонтій, Лука, Микола, Олексій, Сергій, Єлизавета
+04-25|Василь, Марк, Сергій, Ніка
+04-26|Василь, Іван, Микола, Нестор, Петро, Степан, Глафіра
+04-27|Георгій, Іван, Микола, Павло, Петро, Семен, Сергій, Степан, Анастасія, Марія
+04-28|Віталій, Кирило, Максим, Ганна
+04-29|Арсеній, Артем, Богдан, Василь
+04-30|Василь, Гнат, Клим, Максим, Микита, Яків
+05-01|Ігнатій, Макарій, Тамара
+05-02|Афанасій, Борис, Гліб, Давид, Михайло, Роман, Зоя
+05-03|Петро, Тимофій
+05-04|Пелагея
+05-05|Ірина
+05-06|Денис, Варвара
+05-07|Антон, Давид, Іван, Йосип, Михайло, Платон, Анастасія
+05-08|Арсеній, Іван
+05-09|Йосип, Микола
+05-10|Симеон, Таїсія
+05-11|Кирило, Мефодій
+05-12|Герман
+05-13|Георгій, Макарій, Олександр
+05-14|Леонтій, Максим, Микита
+05-15|Пахомій
+05-16|Георгій, Олександр, Феодор
+05-17|Степан
+05-18|Андрій, Давид, Денис, Павло, Петро, Клавдія, Олександра, Христина, Юлія
+05-19|Іван, Йосип, Іванна, Марія, Марфа, Соломія, Тамара
+05-20|Олександр, Олексій
+05-21|Костянтин, Михайло, Олена
+05-22|Василіск
+05-23|Леонтій, Михайло, Єфросинія
+05-24|Іван, Степан, Феодор
+05-25|Іван, Інокентій
+05-26|Борис, Георгій, Іван, Карп, Микола, Остап, Роман, Олена, Христина
+05-27|Іван, Феодора
+05-28|Микита
+05-29|Феодосія
+05-30|Ісаакій
+05-31|Єремія
+06-01|Василь, Гаврило, Давид, Денис, Павло, Віра
+06-02|Дмитро, Іван, Костянтин, Марія, Уляна, Юліана
+06-03|Афанасій, Денис, Дмитро, Лук’ян, Михайло, Павло, Юліан
+06-04|Іван, Митрофан, Назар, Петро, Марія, Марта, Софія
+06-05|Гаврило, Георгій, Ігор, Костянтин, Леонід, Марк, Микола, Михайло, Петро, Федір
+06-06|Георгій, Іларіон
+06-07|Антон, Афанасій, Богдан, Валентин, Василь, Віктор, Володимир, Гнат, Григорій, Іван, Лев, Микола, Михайло, Олександр, Павло, Петро, Степан, Тарас, Валерія, Зінаїда, Марія, Сюзанна
+06-08|Василь, Костянтин, Павло, Федір, Меланія
+06-09|Іван, Кирило, Олександр, Олексій, Маріанна, Марія, Марта
+06-10|Василь, Іван, Макар, Микола, Олександр, Олексій, Павло, Семен, Тимофій, Антоніна
+06-11|Варфоломій, Марія
+06-12|Андрій, Арсеній, Іван, Петро, Степан, Тимофій, Юліан, Ганна
+06-13|Андрій, Данило, Дмитро, Іван, Олександр, Сава, Яків, Антоніна, Ганна, Олександра, Пелагея
+06-14|Володимир, Георгій, Йосип, Микола, Мстислав, Олександр, Павло, Серафим
+06-15|Григорій, Михайло, Семен, Федір
+06-16|Костянтин, Михайло, Петро, Тихон
+06-17|Йосип, Кирило, Клим, Максим, Микита, Пелагея
+06-18|Данило, Леонтій, Михайло, Опанас, Дар’я, Єфросинія, Марія
+06-19|Василь, Григорій, Іван, Микита, Семен, Степан, Федір, Оксана
+06-20|Іван, Інокентій, Федір
+06-21|Георгій, Іван, Макар, Олександр, Олена
+06-22|Іван, Леонід, Леонтій, Петро, Анастасія
+06-23|Гнат, Денис, Дмитро, Захар, Макар, Микита, Микола, Павло, Петро, Олена
+06-24|Андрій, Богдан, Іван, Костянтин, Лука, Олександр, Марія, Фаїна
+06-25|Василь, Яків
+06-26|Георгій, Давид, Денис, Іван, Тихон
+06-27|Василь, Гаврило, Давид, Денис, Павло, Віра
+06-28|Дмитро, Іван, Костянтин, Марія, Юліана
+06-29|Денис, Дмитро, Лук’ян, Михайло, Опанас, Павло, Петро, Юліан
+06-30|Іван, Назар, Петро, Марія, Марта, Софія
+07-01|Аркадій, Василь, Дем’ян, Іван, Костянтин, Кузьма, Лев, Олексій, Павло, Петро, Ангеліна
+07-02|Арсеній
+07-03|Анатолій, Антон, Василь, Георгій, Іван, Костянтин, Марк, Михайло, Олександр, Родіон, Фома
+07-04|Андрій, Богдан, Дмитро, Марк, Микола, Михайло, Олексій, Федір, Анастасія, Марія, Марта, Олександра, Ольга, Тетяна
+07-05|Афанасій, Василь, Сергій, Степан, Варвара, Ганна, Єлизавета
+07-06|Анатолій, Антон, Валентин, Василь, Віктор, Гліб, Федір, Марта, Уляна, Юліана
+07-07|Герман, Лук’ян, Остап, Павло, Сергій, Євдокія, Єфросинія
+07-08|Олександр, Сава, Федір
+07-09|Андрій, Іван, Кирило, Костянтин, Михайло, Олександр, Федір
+07-10|Антон, Георгій, Данило, Леонтій, Нестор, Олександр, Петро, Степан
+07-11|Аркадій, Іларіон, Лев, Ілона, Олена, Ольга
+07-12|Арсеній, Гаврило, Григорій, Іван, Михайло, Федір, Вероніка, Марія
+07-13|Антон, Гаврило, Степан, Юліан
+07-14|Іван, Костянтин, Микола, Петро, Степан, Федір
+07-15|Василь, Володимир, Петро
+07-16|Іван, Павло, Петро, Федір, Яків, Валентина, Юлія
+07-17|Леонід, Вероніка, Маргарита, Марина
+07-18|Афанасій, Іван, Омелян, Степан
+07-19|Григорій, Дмитро, Роман, Степан, Євгенія
+07-20|Георгій, Іван, Ілля, Костянтин, Микола, Олександр, Олексій, Опанас, Петро, Сергій, Тихон, Федір, Юхим
+07-21|Георгій, Євген, Іван, Петро, Роман, Семен, Федір, Ганна
+07-22|Михайло, Олексій, Магдалина, Марія
+07-23|Андрій, Віталій, Трохим, Федір, Ганна
+07-24|Анатолій, Борис, Гліб, Давид, Іван, Микола, Опанас, Роман, Христина
+07-25|Макар, Олександр, Ганна, Іраїда
+07-26|Гнат, Сергій, Федір
+07-27|Герман, Еммануїл, Іван, Микола
+07-28|Василь, Іван, Микола, Остап, Павло, Юліан, Юхим, Анастасія, Антоніна, Ірина, Олена
+07-29|Анатолій, Костянтин, Микола, Михайло, Олександр, Олексій, Остап, Роман
+07-30|Анатолій, Валентин, Герман, Іван, Лука, Максим, Павло
+07-31|Антон, Арсеній, Василь, Володимир, Георгій, Денис, Іван, Йосип, Костянтин, Максим, Микола, Сергій, Степан, Юрій, Ганна, Єлизавета
+08-01|Дмитро, Леонтій, Олександр, Тимофій, Федір, Софія
+08-02|Василь, Іван, Кирило, Платон, Роман, Степан, Тарас, Федір
+08-03|Антон, В’ячеслав, Іван, Кузьма, Микола
+08-04|Андрій, Денис, Дмитро, Іван, Костянтин, Кузьма, Михайло, Олексій, Семен, Дарина, Ірина
+08-05|Іван, Юхим, Дарина, Марія, Христина
+08-06|Лев, Спас
+08-07|Антон, Афанасій, Василь, Дмитро, Іван, Михайло, Олександр, Олексій, Петро
+08-08|Герман, Григорій, Йосип, Леонід, Микола, Мирон, Мойсей, Омелян, Федір
+08-09|Антон, Григорій, Дмитро, Іван, Леонтій, Макар, Матвій, Олексій, Петро, Яків, Ірина, Маргарита, Марія
+08-10|Афанасій, В’ячеслав, Роман
+08-11|Василь, Макар, Максим, Марк, Олександр, Федір, Марія
+08-12|Антон, Аркадій, В’ячеслав, Василь, Герман, Дмитро, Іван, Ілля, Леонід, Матвій, Микола, Михайло, Олександр, Олексій, Петро, Сергій, Степан, Федір, Юхим, Яків
+08-13|Антон, Арсеній, Василь, Володимир, Георгій, Денис, Іван, Йосип, Костянтин, Максим, Микола, Сергій, Степан, Юрій, Анна, Єлизавета
+08-14|Аркадій, Василь, Володимир, Матвій, Микола, Олександр, Олексій, Семен, Федір, Єва, Євдокія
+08-15|Василь, Максим, Матвій, Олександр, Федір, Марія
+08-16|Іван, Олександр, Степан, Яків, Ганна
+08-17|Дмитро, Ілля, Мирон, Олексій, Павло, Уляна
+08-18|Георгій, Григорій, Денис, Євген, Іван, Іларіон, Лев, Макар, Михайло, Омелян, Уляна
+08-19|Андрій, Микола, Тимофій
+08-20|Віктор, Володимир, Іван, Максим, Тимофій, Федір
+08-21|Олександр, Павло, Марфа
+08-22|Василь, Гаврило, Іван, Макар, Михайло, Олександр, Олексій, Опанас, Федір, Аріадна
+08-23|Єфрем, Іван, Микола, Павло
+08-24|Арсеній, Георгій, Петро
+08-25|Володимир, Іван, Мойсей
+08-26|Адріан, Віктор, Георгій, Дмитро, Петро, Марія, Наталія
+08-27|Володимир, Дмитро, Іван, Михайло, Олександр, Степан, Анфіса
+08-28|Василь, Георгій, Іван, Макар, Микола, Мойсей, Павло, Сергій, Федір, Ганна
+08-29|Іван
+08-30|Арсеній, Гаврило, Григорій, Данило, Іван, Ігнатій, Леонід, Макар, Олександр, Опанас, Павло, Петро, Федір, Яків, Єлизавета
+08-31|Володимир, Геннадій, Дмитро, Іван, Михайло, Олександр
+09-01|Семен, Марфа, Наталія, Тетяна
+09-02|Анатолій, Антоній, Василь, Віктор, Володимир, Герман, Іван, Леонід, Микола, Михайло, Павло, Петро, Пилип, Степан, Федір, Юліан, Ксенія
+09-03|Андрій, Василь, Володимир, Іван, Ілля, Костянтин, Микола, Михайло, Олексій, Петро, Пилип, Роман, Сергій, Юхим, Василиса
+09-04|Василь, Григорій, Іван, Микола, Михайло, Мойсей, Олександр, Опанас, Павло, Петро, Степан, Федір, Олена
+09-05|Гліб, Давид, Захар, Максим, Олексій, Опанас, Юхим, Єлизавета, Іраїда, Раїса
+09-06|Андрій, Всеволод, Давид, Денис, Дмитро, Іван, Кирило, Костянтин, Макар, Михайло
+09-07|Андрій, Василь, Григорій, Євген, Іван, Лев, Лука, Макар, Микола, Михайло, Олександр, Петро, Степан
+09-08|Георгій, Іван
+09-09|Василь, Григорій, Дмитро, Захар, Йосип, Микита, Олександр, Олексій, Опанас, Сергій, Федір, Ганна
+09-10|Андрій, Василь, Гаврило, Гліб, Євген, Іван, Костянтин, Микола, Павло, Петро, Семен, Тетяна
+09-11|Віктор, Герман, Дмитро, Карп, Лев, Микола, Роман, Сергій
+09-12|Данило, Іван, Микола, Олексій, Опанас, Семен, Федір
+09-13|Валерій, Ілля, Леонтій, Лук’ян, Микола, Олександр, Петро, Степан
+09-14|Іван, Микола
+09-15|Андрій, Валерій, Герасим, Григорій, Дмитро, Іван, Ігнатій, Йосип, Леонід, Макар, Максим, Микита, Микола, Петро, Степан, Яків, Євдокія, Людмила, Марія
+09-16|Віктор, Григорій, Йосип, Олексій, Сергій, Людмила
+09-17|Іван, Ілля, Павло, Віра, Ірина, Любов, Надія, Олександра, Софія
+09-18|Аркадій, Борис, Володимир, Іван, Костянтин, Михайло, Олексій, Петро, Сергій, Аріадна, Євфросинія, Ірина, Софія
+09-19|Гаврило, Георгій, Давид, Ігор, Костянтин, Макар, Микола, Олексій, Федір, Марія
+09-20|Василь, Іван, Михайло, Олег, Олександр, Остап, Федір, Тетяна
+09-21|Андрій, Валентин, Василь, Володимир, Данило, Дмитро, Іван, Йосип, Костянтин, Олександр, Петро
+09-22|Веніамін, Макар, Микола, Олександр, Петро, Параска
+09-23|Андрій, Іван, Микола, Петро, Іраїда, Раїса
+09-24|Андрій, Антон, Василь, Віталій, Владислав, Давид, Павло, Сергій, Степан
+09-25|Герман, Євген, Максим, Микола, Олександр, Опанас, Остап, Павло, Роман, Сергій, Єфросинія
+09-26|Володимир, Дмитро, Іван, Микола, Олександр, Опанас
+09-27|Віктор, Герман, Дмитро, Ігнат, Марк, Михайло, Петро, Федір
+09-28|В’ячеслав, Валентин, Георгій, Іван, Кирило, Макар, Марк, Нестор, Олександр, Остап, Федір, Ганна, Марія, Тетяна, Уляна, Юліана
+09-29|Іван
+09-30|В’ячеслав, Василь, Григорій, Леонід, Матвій, Михайло, Олександр, Олексій, Петро, Семен, Олександра
+10-01|Георгій, Григорій, Іван, Микола, Михайло, Олександр, Олексій, Петро, Роман, Віра
+10-02|Андрій, Борис, Василь, Георгій, Давид, Дмитро, Іван, Костянтин, Михайло, Петро, Степан, Федір, Яків, Ганна, Олександра, Устина
+10-03|Антон, Денис, Іван, Павло, Петро
+10-04|Василь, Володимир, Дмитро, Микола, Михайло, Павло, Петро, Степан, Яків, Вероніка
+10-05|Гаврило, Григорій, Дем’ян, Денис, Макар, Матвій, Олександра
+10-06|Іван, Макар, Хома
+10-07|Дем’ян, Йосип, Леонтій, Марк, Микола, Сергій, Пелагея
+10-08|Василь, Віктор, Володимир, Дмитро, Іван, Микола, Павло, Петро, Єлизавета, Марія, Надія, Таїсія, Тетяна
+10-09|Костянтин, Максим, Петро, Степан, Яків
+10-10|Андрій, Антон, Василь, Кирило, Павло, Сергій, Степан, Юхим, Яків
+10-11|Іларіон, Лев, Макар, Олександр, Пилип, Зінаїда
+10-12|Богдан, Денис, Іван, Макар, Микола, Олександр, Остап, Тарас
+10-13|Антон, Микита, Микола, Яків, Злата
+10-14|Гнат, Кузьма, Михайло, Назар, Петро, Параска
+10-15|Денис, Дмитро, Іван, Лук’ян, Опанас, Семен, Юхим
+10-16|Георгій, Дементій, Євген, Іван, Леонтій, Олексій
+10-17|Андрій, Антон, Дем’ян, Йосип, Леонтій, Олександр
+10-18|Андрій, Гаврило, Давид, Йосип, Лука, Микола, Семен, Сергій, Федір, Єлизавета, Єфросинія, Злата
+10-19|Дмитро, Іван, Леонтій, Сергій, Фелікс
+10-20|Артем, Герман, Іван, Леонід, Микола, Михайло, Олександр, Павло, Петро, Ірина
+10-21|Анатолій, Аркадій, Василь, Володимир, Георгій, Дем’ян, Дмитро, Захар, Іван, Іларіон, Костянтин, Микола, Олександр, Олексій, Сергій, Федір, Пелагея
+10-22|Василь, Володимир, Герман, Григорій, Денис, Захар, Іван, Костянтин, Микола, Олександр, Павло, Федір, Ганна, Єлизавета
+10-23|Володимир, Гнат, Максим, Микола, Олександр, Яків, Єфросинія
+10-24|Іван, Микола, Олексій, Опанас, Петро
+10-25|Валерій, Матрона
+10-26|Антон, Василь, Дмитро, Опанас
+10-27|Андрій, Валентин, Марк, Нестор
+10-28|Арсен, Георгій, Дмитро, Іван, Максим, Микола, Степан, Ганна, Параска
+10-29|Андрій, Василь, Віктор, Євген, Іван, Кирило, Леонід, Микола, Олексій, Опанас, Павло, Пилип, Тимофій, Агата, Анастасія, Ганна, Марія
+10-30|Артем, Герман, Йосип, Леонід, Макар, Максим, Марк, Матвій, Олександр, Петро, Семен, Степан, Анастасія, Олена
+10-31|Анатолій, Артем, Василь, Всеволод, Дем’ян, Іван, Леонід, Микола, Олександр, Олексій, Петро, Роман, Сергій, Степан, Федір, Яків
+11-01|Адріан, Давид, Дем’ян, Денис, Дмитро, Іван, Олександр, Петро, Федір, Яків, Єлизавета, Уляна
+11-02|Костянтин
+11-03|Богдан, Василь, Володимир, Георгій, Іван, Ілля, Йосип, Микола, Олександр, Павло, Петро, Семен, Сергій, Федір, Ганна, Євдокія, Світлана
+11-04|Григорій, Іван, Ілля, Микола, Олександр, Симон, Степан
+11-05|Гаврило, Григорій, Тимофій, Тихон
+11-06|Анатолій, Арсен, Василь, Віктор, Гаврило, Герман, Костянтин, Лука, Микита, Микола, Павло, Єфросинія, Клавдія, Ніна, Олександра
+11-07|Богдан, Валерій, Василь, Георгій, Григорій, Євген, Іван, Кирило, Костянтин, Максим, Микола, Михайло, Олександр, Олексій, Опанас, Павло, Сергій, Федір, Єлизавета
+11-08|Гаврило, Михайло, Павло, Марта
+11-09|Антон, Віктор, Дмитро, Іван, Ілля, Йосип, Костянтин, Нестор, Олександр, Олексій, Семен, Тимофій, Федір
+11-10|Борис, Георгій, Денис, Іван, Костянтин, Микола, Михайло, Нестор, Олександр, Олексій, Петро, Ганна, Ольга
+11-11|Антон, Віктор, Євген, Максим, Опанас, Степан, Тимофій, Федір, Яків, Стефанія
+11-12|Борис, Володимир, Данило, Дмитро, Іван, Костянтин, Лев, Матвій, Микола, Олександр, Опанас, Степан, Федір
+11-13|Герман, Іван
+11-14|Василь, Віктор, Гаврило, Георгій, Григорій, Дмитро, Костянтин, Микола, Михайло, Олександр, Олексій, Петро, Пилип, Сергій, Федір, Ганна
+11-15|Григорій, Дмитро, Микита, Микола, Петро, Пилип
+11-16|Василь, Віктор, Дмитро, Іван, Макар, Матвій, Микола, Михайло, Сергій, Федір
+11-17|Геннадій, Григорій, Захар, Іван, Михайло, Вікторія
+11-18|Микола, Платон, Роман
+11-19|Валентин, Геннадій, Денис, Дмитро, Іван, Костянтин, Леонід, Михайло, Олександр, Петро, Семен, Сергій, Тимофій, Федір, Яків
+11-20|Анатолій, Арсен, Василь, Володимир, Григорій, Іван, Макар, Микола, Олександр, Олексій, Ганна, Тетяна
+11-21|Олександр
+11-22|Борис, Василь, Володимир, Іван, Ілля, Максим, Марк, Михайло, Олексій, Опанас, Павло, Петро, Федір
+11-23|Борис, Григорій, Іван, Макар, Олександр, Олексій
+11-24|Григорій, Євген, Іван, Марк, Михайло, Олександр, Олексій, Катерина
+11-25|Андрій, Василь, Віктор, Григорій, Дмитро, Іван, Микола, Олександр, Павло, Петро, Семен, Ярослав
+11-26|Василь, Георгій, Данило, Іван, Ілля, Микола, Михайло, Назар, Петро, Яків
+11-27|Андрій, Борис, Василь, Володимир, Всеволод, Гаврило, Дмитро, Іван, Микола, Олексій, Роман, Сергій
+11-28|Андрій, Василь, Григорій, Данило, Іван, Костянтин, Микола, Олексій, Павло, Петро, Сергій, Степан, Тимофій, Ганна
+11-29|Валеріан, Данило, Денис, Іван, Микола, Сергій
+11-30|Андрій, Іван
+12-01|Антон, Дмитро
+12-02|Андрій, Борис, Володимир, Дмитро, Іван, Кирило, Костянтин, Матвій, Микола, Мойсей, Павло, Сергій, Степан, Федір, Антоніна, Віра, Маргарита, Марія, Тамара
+12-03|Андрій, Гаврило, Георгій, Іван, Микола, Федір
+12-04|Василь, Геннадій, Дмитро, Іван, Микола, Олександр, Олексій, Анастасія, Варвара, Катерина, Кіра, Юлія
+12-05|Геннадій, Захар, Ілля, Сергій
+12-06|Максим, Микола
+12-07|Антон, Василь, Григорій, Іван, Ігнатій, Лев, Михайло, Павло, Петро, Сергій
+12-08|Кирило, Анфіса
+12-09|Василь, Володимир, Олександр, Степан, Ганна
+12-10|Анатолій, Григорій, Євген, Іван, Костянтин, Микола, Михайло, Олександр, Олексій, Петро, Сергій, Степан, Ангеліна, Ганна, Олександра, Тетяна
+12-11|Данило, Іван, Лука, Микола, Петро
+12-12|Олександр
+12-13|Аркадій, Арсеній, Василь, Володимир, Григорій, Євген, Іван, Микола, Олександр, Олексій, Яків
+12-14|Микола, Филимон
+12-15|Василь, Іларіон, Олександр, Павло, Степан
+12-16|Аркадій, Володимир, Ілля, Макар, Микола, Олександр, Павло, Петро, Семен, Софія
+12-17|Данило, Денис, Іван, Микита, Микола, Олександр, Петро, Сергій, Степан
+12-18|Віктор, Володимир, Іван, Ілля, Марк, Микола, Михайло, Семен, Сергій, Віра, Зоя
+12-19|Григорій, Ілля, Тимофій, Аглая
+12-20|Антон, Гнат, Данило, Іван
+12-21|Леонтій, Микита, Михайло, Петро, Сергій, Уляна, Юліана
+12-22|Дмитро, Федір, Анастасія
+12-23|Василь, Давид, Іван, Макар, Павло
+12-24|Інокентій, Микола, Сергій, Агата, Євгенія, Клавдія
+12-25|Василь, Григорій, Дмитро, Костянтин, Леонід, Микола, Михайло, Олександр, Марія
+12-26|Лука, Степан, Федір, Антоніна
+12-27|Аркадій, Ігнат, Леонід, Микола, Олександр, Петро, Симон, Агата
+12-28|Георгій, Іван, Лаврентій, Марк, Варвара, Ганна, Євдокія, Єфросинія, Наталія
+12-29|Антон, Данило, Лев, Макар, Марія
+12-30|Богдан, Василь, В’ячеслав, Григорій, Іван, Михайло, Микола, Олександр, Петро, Яків
+12-31|Михайло, Петро, Меланія`.trim().split('\n').map(line=>{
+ const [date,names]=line.split('|');return [date,names.split(',').map(x=>x.trim()).filter(Boolean)];
+}));
+
+/* Навігація календарем з вибором будь-якого дня року. */
+let calendarMode='names',calendarDate='',calendarHistoryRequest=0;
+function todayKyiv(){
+ const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+ return `${p.year}-${p.month}-${p.day}`;
+}
+const prettyDate=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString('uk-UA',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
+const validDate=iso=>/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(iso)&&isoUTC(new Date(iso+'T12:00:00Z'))===iso;
+function calNav(iso){
+ return `<div class="cal-nav"><button onclick="shiftCalendarDate(-1)" aria-label="Попередній день" title="Попередній день">◀</button><input id="cal-date" aria-label="Вибрати дату" type="date" min="2000-01-01" max="2099-12-31" value="${iso}" onchange="changeCalendarDate(this.value)"><button onclick="shiftCalendarDate(1)" aria-label="Наступний день" title="Наступний день">▶</button><button onclick="changeCalendarDate(todayKyiv())">Сьогодні</button></div>`;
+}
+function showCalendar(mode,date){
+ if(!validDate(date))return;
+ calendarMode=mode;calendarDate=date;
+ const key=date.slice(5),modeNames=mode==='names',view=$('dc');
+ $('dt').textContent=(modeNames?'Іменинники':'Свята та історичні дати')+': '+prettyDate(date);
+ $('dl').style.display='none';$('df').style.display='none';view.style.display='block';view.style.whiteSpace='normal';
+ if(modeNames){
+  const names=NAMEDAYS[key]||[];
+  view.innerHTML=calNav(date)+'<h3>День ангела святкують</h3>'+
+   (names.length?`<p style="font-size:18px;line-height:1.8">${names.map(escapeHtml).join(', ')}</p>`:'<p>Немає записів на цю дату.</p>')+
+   '<p class="cal-note">Іменини за новим церковним календарем (ПЦУ). Дата святого покровителя може відрізнятися залежно від традиції.</p>'+
+   '<p class="src">Джерела: <a href="https://mycalendar.com.ua/name-days/2026" target="_blank" rel="noopener">MyCalendar</a>, <a href="https://www.pomisna.info/" target="_blank" rel="noopener">ПЦУ</a>. Дані на всі дні року збережені в цьому файлі.</p>';
+ }else{
+  const {ua,rel,intl}=holidaysOn(date),req=++calendarHistoryRequest;
+  const oldStyleNote=key==='12-19'?'<p class="cal-note">За старим юліанським календарем 19 грудня відзначають святителя Миколая; за новоюліанським календарем його день пам’яті — 6 грудня. Це різні календарні традиції.</p>':'';
+  const sourcesForToday=key==='12-19'?'<p class="src cal-sources"><strong>Перевірені джерела 19 грудня:</strong> <a href="https://www.president.gov.ua/documents/11212002-848" target="_blank" rel="noopener">Указ про День адвокатури</a> · <a href="https://pdf.ugcc.ua/data/tserkovnyy-kalendar-ugkts-na-2026-rik-8059/" target="_blank" rel="noopener">Церковний календар УГКЦ</a> · <a href="https://www.un.org/en/observances/recognition-for-women-searchers-of-missing-persons" target="_blank" rel="noopener">Календар ООН</a> · <a href="https://www.rada.gov.ua/news/Novyny/Parlamentskyj_dovidnyk_znamennykh_i_pamyatnykh_dat/277003.html" target="_blank" rel="noopener">Парламентський календар грудня</a>.</p>':'';
+  view.innerHTML=calNav(date)+`<h3>Державні, професійні свята та пам’ятні дні України</h3>${lst(ua)}<p class="cal-note">Професійні та пам’ятні дні не обов’язково є неробочими. Під час воєнного стану святкові дні за ст. 73 КЗпП не стають автоматично вихідними.</p><h3>Релігійні свята</h3>${lst(rel)}${oldStyleNote}<p class="cal-note">Нерухомі дати за новоюліанським календарем (ПЦУ, УГКЦ). Перехідні свята обчислюються за обраним роком. Включено основні дати й вибрані дні пам’яті святих; це не повний місяцеслов.</p><h3>Міжнародні дні</h3>${lst(intl)}<p class="cal-note">Офіційні дні ООН і поширені неофіційні дати позначені окремо. Міжнародний день боротьби за ліквідацію бідності ООН — 17 жовтня, не 19 грудня.</p>${sourcesForToday}<h3>Історичні події</h3><div id="hist">Завантаження…</div><p class="src">Основні джерела: <a href="https://www.rada.gov.ua/news/Novyny/Parlamentskyj_dovidnyk_znamennykh_i_pamyatnykh_dat/277003.html" target="_blank" rel="noopener">Верховна Рада</a>; <a href="https://pdf.ugcc.ua/data/tserkovnyy-kalendar-ugkts-na-2026-rik-8059/" target="_blank" rel="noopener">УГКЦ</a>; <a href="https://www.un.org/en/observances/list-days-weeks" target="_blank" rel="noopener">ООН</a>. Дані вбудовано у файл, вони працюють без запитів до календарних сервісів.</p>`;
+  history(key.slice(0,2),key.slice(3,5)).then(html=>{
+   const target=$('hist');if(req===calendarHistoryRequest&&calendarMode==='holidays'&&calendarDate===date&&target)target.innerHTML=html;
+  });
+ }
+ if(!$('dlg').open)$('dlg').showModal();
+}
+function changeCalendarDate(date){showCalendar(calendarMode,date)}
+function shiftCalendarDate(n){showCalendar(calendarMode,isoUTC(addDays(new Date(calendarDate+'T12:00:00Z'),n)))}
+function namesModal(){showCalendar('names',todayKyiv())}
+function dayModal(){showCalendar('holidays',todayKyiv())}
+
+/* Час, Місяць */
+function clock(){
+  const d=new Date(),tz={timeZone:'Europe/Kyiv'};
+  $('time').textContent=d.toLocaleTimeString('uk-UA',tz);
+  $('date').textContent=d.toLocaleDateString('uk-UA',{...tz,weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function moon(){
+  const P=29.530588853,age=(((Date.now()-Date.UTC(2000,0,6,18,14))/864e5)%P+P)%P;
+  const n=['🌑 Новий','🌒 Молодий','🌓 Перша чверть','🌔 Прибуває','🌕 Повня','🌖 Спадає','🌗 Остання чверть','🌘 Старий'];
+  set('moon',`${n[Math.round(age/P*8)%8]}, ${Math.floor(age)} дн.`);
+}
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw r.status;return r.json()};
+const fail=ks=>ks.forEach(k=>set(k,'немає даних'));
+const nf=n=>Number(n).toLocaleString('uk-UA');
+
+async function weather(){
+  try{
+    const j=await get(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,apparent_temperature,relative_humidity_2m,surface_pressure,wind_speed_10m&daily=sunrise,sunset,precipitation_probability_max&wind_speed_unit=ms&timezone=Europe%2FKyiv`);
+    const c=j.current;
+    set('temp',Math.round(c.temperature_2m)+' °C');set('feel',Math.round(c.apparent_temperature)+' °C');
+    set('hum',c.relative_humidity_2m+' %');set('rain',(j.daily.precipitation_probability_max[0]??'—')+' %');set('press',Math.round(c.surface_pressure*0.750062)+' мм рт. ст.');
+    set('wind',c.wind_speed_10m+' м/с');set('sun',j.daily.sunrise[0].slice(11)+' / '+j.daily.sunset[0].slice(11));
+    $('upd').textContent='Оновлено о '+new Date().toLocaleTimeString('uk-UA');
+  }catch(e){fail(['temp','feel','hum','rain','press','wind','sun'])}
+}
+async function air(){
+  try{
+    const c=(await get(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&current=european_aqi,pm2_5`)).current,a=c.european_aqi;
+    set('aqi',a+', '+(a<=20?'добре':a<=40?'задовільно':a<=60?'помірно':a<=80?'погано':'дуже погано'));set('pm',c.pm2_5+' мкг/м³');
+  }catch(e){fail(['aqi','pm'])}
+}
+async function storms(){
+  try{    const l=(await get('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json')).at(-1),kp=Number(Array.isArray(l)?l[1]:l.Kp);
+    set('kp',`Kp ${kp.toFixed(1)}, ${kp>=5?'буря':kp>=4?'збурення':'спокійно'}`);
+  }catch(e){fail(['kp'])}
+}
+async function covid(){
+  try{
+    const j=await get('https://disease.sh/v3/covid-19/countries/Ukraine?strict=true');
+    set('covUA',j.todayCases>0?`${nf(j.cases)} (+${nf(j.todayCases)})`:`${nf(j.cases)}, нових даних немає`);
+  }catch(e){set('covUA','немає даних')}
+}
+async function war(){
+  try{
+    const d=(await get('https://russianwarship.rip/api/v2/statistics/latest')).data;
+    set('ruAll',nf(d.stats.personnel_units));set('ruDay','+'+nf(d.increase.personnel_units)+' ('+d.date+')');
+  }catch(e){fail(['ruAll','ruDay'])}
+}
+
+/* Валютний модуль: компактні USD/EUR + повне модальне вікно.
+   НБУ — офіційні курси за одиницю валюти; ринок — довідковий mid-market,
+   криптовалюти — USD. Дані не змішуються і не підміняють одні одних. */
+const FX={nbu:[],market:[],crypto:[],nbuDate:'',marketDate:'',updated:0,loading:false,
+  errors:{},history:{},historyPending:{},week:{},weekDates:{},weekFetchedFor:'',weekLoading:false,selectedType:'nbu',selectedCode:'USD'};
+const FX_PRIORITY=['USD','EUR','PLN','GBP','CHF','CAD','CZK','CNY','JPY','MDL'];
+const FX_MARKET=['USD','EUR','PLN','GBP','CHF','CAD','CZK','CNY','JPY','MDL','RON','HUF','TRY','SEK','NOK','DKK','AUD'];
+const FX_CRYPTO=[['bitcoin','BTC','Bitcoin'],['ethereum','ETH','Ethereum'],['solana','SOL','Solana'],['tether','USDT','Tether'],['ripple','XRP','XRP'],['binancecoin','BNB','BNB'],['dogecoin','DOGE','Dogecoin'],['cardano','ADA','Cardano'],['tron','TRX','TRON']];
+const fxEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fxDate=d=>d.toISOString().slice(0,10);
+const fxYmd=d=>fxDate(d).replaceAll('-','');
+const fxNum=(v,d=2)=>Number(v).toLocaleString('uk-UA',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fxPrice=(v,unit='₴')=>{
+  if(!Number.isFinite(Number(v)))return '—';
+  const n=Number(v),dp=Math.abs(n)>=10?2:Math.abs(n)>=1?3:Math.abs(n)>=.01?4:6;
+  return (unit==='USD'?'$':'')+fxNum(n,dp)+(unit==='₴'?' ₴':'');
+};
+function fxPercent(item){
+  const v=item?.change;
+  if(v==null||!Number.isFinite(v))return {cls:'flat',txt:'н/д'};
+  return {cls:v>0?'up':v<0?'down':'flat',txt:(v>0?'▲ +':v<0?'▼ ':'● ')+fxNum(v,2)+'%'};
+}
+function fxSeriesSvg(arr,w=80,h=28,monochrome=false){
+  const a=(arr||[]).map(Number).filter(Number.isFinite);
+  if(a.length<2)return '<span aria-label="Недостатньо історії">—</span>';
+  const mn=Math.min(...a),mx=Math.max(...a),rg=mx-mn||Math.abs(mx)*.003||1;
+  const points=a.map((v,i)=>`${(2+i*(w-4)/(a.length-1)).toFixed(1)},${(h-3-(v-mn)/rg*(h-6)).toFixed(1)}`).join(' ');
+  const c=monochrome?'#111':(a.at(-1)>a[0]?'#28a969':a.at(-1)<a[0]?'#c44545':'#62666c');
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Динаміка за період" preserveAspectRatio="none"><polyline points="${points}" fill="none" stroke="${c}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+/* Головний екран: 7 реальних щоденних значень НБУ (USD/EUR).
+   Монотонні кубічні криві проходять через значення без штучних піків. */
+function fxMiniCurveSvg(arr){
+  const a=(arr||[]).map(Number).filter(Number.isFinite);
+  if(a.length<3)return '<span class="fx-spark-status">Недостатньо історії</span>';
+  const w=116,h=44,p=4,mn=Math.min(...a),mx=Math.max(...a);
+  const range=Math.max(mx-mn,Math.abs(mx)*0.00001,1e-8);
+  const pad=range*.09,lo=mn-pad,hi=mx+pad,step=(w-2*p)/(a.length-1);
+  const y=a.map(v=>h-p-(v-lo)/(hi-lo)*(h-2*p));
+  const slopes=y.slice(1).map((v,i)=>v-y[i]);
+  const tan=y.map((_,i)=>{
+    if(i===0)return slopes[0];
+    if(i===y.length-1)return slopes.at(-1);
+    const l=slopes[i-1],r=slopes[i];
+    return l*r<=0?0:2*l*r/(l+r);
+  });
+  const pt=(x,v)=>`${x.toFixed(2)} ${v.toFixed(2)}`;
+  let path=`M ${pt(p,y[0])}`;
+  for(let i=0;i<y.length-1;i++){
+    const x=p+i*step;
+    path+=` C ${pt(x+step/3,y[i]+tan[i]/3)} ${pt(x+2*step/3,y[i+1]-tan[i+1]/3)} ${pt(x+step,y[i+1])}`;
+  }
+  const endX=w-p,endY=y.at(-1);
+  return `<svg class="fx-spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Зміни офіційного курсу НБУ за останні 7 днів (${a.length} значень)">
+    <path d="${path}" fill="none" stroke="#111" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${endX}" cy="${endY.toFixed(2)}" r="2.7" fill="#111"/>
+  </svg>`;
+}
+function fxNormalizeNbu(x){
+  const code=String(x.cc||x.ccy||'').toUpperCase();
+  const direct=Number(x.rate_per_unit),value=direct>0?direct:Number(x.rate)/Number(x.units||1);
+  if(!/^[A-Z]{3}$/.test(code)||code==='UAH'||!Number.isFinite(value)||value<=0)return null;
+  return {code,name:String(x.txt||x.txten||code),price:value,date:x.exchangedate||x.exchangedate_uk||x.date||'',kind:'nbu'};
+}
+function fxSort(a,b){
+  const ai=FX_PRIORITY.indexOf(a.code),bi=FX_PRIORITY.indexOf(b.code);
+  return (ai<0?999:ai)-(bi<0?999:bi)||a.code.localeCompare(b.code);
+}
+function fxChange(series){
+  if(!series||series.length<2)return null;
+  const first=Number(series.at(-2)),last=Number(series.at(-1));
+  return first>0?(last-first)/first*100:null;
+}
+async function fxLoadNbu(){
+  try{
+    const [today,yesterday]=await Promise.all([
+      get('https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?json'),
+      get(`https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date=${fxYmd(new Date(Date.now()-864e5))}&json`).catch(()=>[])
+    ]);
+    if(!Array.isArray(today)||!today.length)throw Error('Порожня відповідь НБУ');
+    const prev=new Map((Array.isArray(yesterday)?yesterday:[]).map(fxNormalizeNbu).filter(Boolean).map(x=>[x.code,x.price]));
+    FX.nbu=today.map(fxNormalizeNbu).filter(Boolean).map(x=>{
+      const pr=prev.get(x.code),series=pr>0?[pr,x.price]:[];
+      return {...x,series,change:fxChange(series)};
+    }).sort(fxSort);
+    if(!FX.nbu.length)throw Error('Курси НБУ відсутні');
+    FX.nbuDate=String(today[0]?.exchangedate||today[0]?.date||'');delete FX.errors.nbu;
+  }catch(e){FX.errors.nbu='НБУ тимчасово недоступний';console.warn('FX NBU',e)}
+  fxRenderCompact();fxRenderModalIfOpen();
+  // Для компактних графіків завантажуємо тиждень через вже робоче щоденне API НБУ.
+  if(FX.nbu.length)fxLoadWeeklyNbu();
+}
+/* Дні відраховуємо за календарем Києва, щоб графік відповідав даті на дашборді.
+   Один запит на дату повертає курси одразу USD та EUR. Ніяких фіктивних точок. */
+function fxKyivDay(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{
+    timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'
+  }).formatToParts(new Date()).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+  return {id:p.year+p.month+p.day,utc:Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day))};
+}
+async function fxLoadWeeklyNbu(){
+  const day=fxKyivDay();
+  if(FX.weekLoading||FX.weekFetchedFor===day.id)return;
+  FX.weekLoading=true;
+  const dates=Array.from({length:7},(_,i)=>
+    new Date(day.utc-(6-i)*864e5).toISOString().slice(0,10).replaceAll('-','')
+  );
+  try{
+    // Той самий endpoint, з якого береться чинний курс у fxLoadNbu().
+    const results=await Promise.allSettled(dates.map(date=>
+      get(`https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?date=${date}&json`)
+    ));
+    let completed=false;
+    for(const code of ['USD','EUR']){
+      const entries=[];
+      results.forEach((r,i)=>{
+        if(r.status!=='fulfilled'||!Array.isArray(r.value))return;
+        const rate=r.value.map(fxNormalizeNbu).find(x=>x&&x.code===code);
+        if(rate)entries.push({date:dates[i],value:rate.price});
+      });
+      if(entries.length>=3){
+        FX.week[code]=entries.map(x=>x.value);
+        FX.weekDates[code]=entries.map(x=>x.date);
+        completed=true;
+      }else{
+        FX.week[code]=[];
+        FX.weekDates[code]=[];
+      }
+    }
+    if(completed)FX.weekFetchedFor=day.id;
+  }catch(e){console.warn('Не вдалося завантажити тижневі курси НБУ',e)}
+  finally{FX.weekLoading=false;fxRenderCompact();fxRenderModalIfOpen()}
+}
+function fxMarketPrice(j,code){
+  const n=Number(j?.uah?.[code.toLowerCase()]);return n>0?1/n:null;
+}
+async function fxLoadMarket(){
+  const base='https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@';
+  const latest=await get(base+'latest/v1/currencies/uah.json');
+  if(!latest?.uah)throw Error('Немає ринкових даних');
+  const sampled=await Promise.all([1,2,3,4,5,6,7].map(async days=>{
+    const date=fxDate(new Date(Date.now()-days*864e5));
+    return get(base+date+'/v1/currencies/uah.json').catch(()=>null);
+  }));
+  FX.market=FX_MARKET.map(code=>{
+    const price=fxMarketPrice(latest,code);
+    if(!(price>0))return null;
+    const series=sampled.slice().reverse().map(j=>fxMarketPrice(j,code)).filter(v=>v>0);
+    series.push(price);
+    return {code,name:code,price,series,change:fxChange(series),kind:'market'};
+  }).filter(Boolean).sort(fxSort);
+  if(!FX.market.length)throw Error('Ринкові курси не завантажено');
+  FX.marketDate=latest.date||'';delete FX.errors.market;
+  fxRenderModalIfOpen();
+}
+async function fxLoadCrypto(){
+  try{
+    const ids=FX_CRYPTO.map(x=>x[0]).join(',');
+    const coins=await get('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids='+encodeURIComponent(ids)+'&sparkline=true&price_change_percentage=24h');
+    if(!Array.isArray(coins)||!coins.length)throw Error('CoinGecko: немає даних');
+    const byId=new Map(coins.map(x=>[x.id,x]));
+    FX.crypto=FX_CRYPTO.map(([id,code,name])=>{
+      const c=byId.get(id);if(!(Number(c?.current_price)>0))return null;
+      const series=(c.sparkline_in_7d?.price||[]).filter(Number.isFinite);
+      const delta=Number(c.price_change_percentage_24h);
+      return {code,name,price:c.current_price,series,change:Number.isFinite(delta)?delta:null,kind:'crypto',historyLabel:'7 днів'};
+    }).filter(Boolean);
+    if(!FX.crypto.length)throw Error('Криптовалюти недоступні');
+    delete FX.errors.crypto;
+  }catch(e){
+    /* Запасний канал: довідкові співвідношення до USD, без вигаданих змін за добу. */
+    try{
+      const base='https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json';
+      const j=await get(base);
+      FX.crypto=FX_CRYPTO.map(([id,code,name])=>{
+        const p=Number(j?.usd?.[code.toLowerCase()]);
+        return p>0?{code,name,price:1/p,series:[],change:null,kind:'crypto'}:null;
+      }).filter(Boolean);
+      if(!FX.crypto.length)throw Error('Дані криптовалют відсутні');
+      FX.errors.crypto='CoinGecko недоступний. Показано довідкові ціни без історичної динаміки.';
+    }catch(e2){FX.errors.crypto='Криптовалюти тимчасово недоступні';console.warn('FX crypto',e,e2)}
+  }
+  fxRenderModalIfOpen();
+}
+function fxRenderCompact(){
+  const box=$('fx');if(!box)return;
+  const two=['USD','EUR'].map(code=>FX.nbu.find(x=>x.code===code));
+  if(two.some(x=>!x)){
+    box.innerHTML='<div class="fx-placeholder" style="height:100%;display:flex;align-items:center">'+(FX.loading?'Завантаження USD та EUR…':'Курси НБУ недоступні. Натисніть «Розкрити».')+'</div>';
+    return;
+  }
+  box.innerHTML='<div class="fx-mini-list">'+two.map(x=>{
+    const d=fxPercent(x);
+    const history=FX.week[x.code];
+    const trend=history?.length>=3?fxMiniCurveSvg(history):`<span class="fx-spark-status">${FX.weekLoading||!FX.weekFetchedFor?'Завантаження графіка…':'Графік тимчасово недоступний'}</span>`;
+    return `<div class="fx-mini-row" title="НБУ · ${fxEsc(x.date||FX.nbuDate||'останні дані')} · історія за останні 7 календарних днів"><b>${x.code}</b><div class="fx-mini-values"><strong>${fxPrice(x.price)}</strong><small class="fx-change ${d.cls}">${d.txt}</small></div>${trend}</div>`;
+  }).join('')+'</div>';
+}
+function fxCard(x){
+  const d=fxPercent(x),unit=x.kind==='crypto'?'USD':'₴';
+  const selected=x.kind===FX.selectedType&&x.code===FX.selectedCode;
+  return `<button type="button" class="fx-rate-card${selected?' is-selected':''}" onclick="fxPick('${x.kind}','${x.code}')" aria-label="Графік ${fxEsc(x.code)}" aria-pressed="${selected}"><span class="fx-card-top"><b>${fxEsc(x.code)}</b><small>${x.kind==='crypto'?'USD':'UAH'}</small></span><span class="fx-name" title="${fxEsc(x.name)}">${fxEsc(x.name)}</span><span class="fx-price">${fxPrice(x.price,unit)}</span><span class="fx-trend-row"><span class="fx-change ${d.cls}">${d.txt}</span>${fxSeriesSvg(x.series,80,24)}</span></button>`;
+}
+function fxChart(arr){
+  const a=(arr||[]).map(Number).filter(Number.isFinite);
+  if(a.length<2)return '<div class="fx-placeholder">Графік з’явиться після завантаження історичних даних. Якщо джерело не надає історію, значення не домальовуються.</div>';
+  const w=900,h=215,p=16,mn=Math.min(...a),mx=Math.max(...a),margin=Math.max((mx-mn)*.12,Math.abs(mx)*.0009,0.00001);
+  const lo=mn-margin,hi=mx+margin;
+  const pts=a.map((v,i)=>[p+i*(w-p*2)/(a.length-1),h-p-(v-lo)/(hi-lo)*(h-p*2)]);
+  const poly=pts.map(([x,y])=>`${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const fill=`${p},${h-p} ${poly} ${w-p},${h-p}`;
+  const color=a.at(-1)>a[0]?'#46d694':a.at(-1)<a[0]?'#fb7676':'#ff9a3d';
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Лінійний графік курсу: ${fxNum(a[0],4)} до ${fxNum(a.at(-1),4)}" preserveAspectRatio="none"><defs><linearGradient id="fx-area-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".34"/><stop offset="100%" stop-color="${color}" stop-opacity=".015"/></linearGradient></defs>${[.25,.5,.75].map(q=>`<line x1="${p}" x2="${w-p}" y1="${p+(h-2*p)*q}" y2="${p+(h-2*p)*q}" stroke="#ffffff" stroke-opacity=".13" stroke-dasharray="4 5"/>`).join('')}<polygon points="${fill}" fill="url(#fx-area-fill)"/><polyline points="${poly}" fill="none" stroke="${color}" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/><circle cx="${pts.at(-1)[0].toFixed(1)}" cy="${pts.at(-1)[1].toFixed(1)}" r="5" fill="${color}"/></svg>`;
+}
+function fxSelectedItem(){
+  return FX[FX.selectedType]?.find(x=>x.code===FX.selectedCode)||FX.nbu.find(x=>x.code==='USD')||FX.market[0]||FX.crypto[0];
+}
+function fxSelectedHistory(item){
+  if(item.kind==='nbu'){
+    const past=FX.history[`nbu:${item.code}`];
+    if(past&&past.length>1)return past;
+    if(FX.week[item.code]?.length>1)return FX.week[item.code];
+  }
+  return item.series||[];
+}
+function fxGroup(title,subtitle,items,err){
+  return `<section class="fx-group" style="flex:initial;min-height:auto;overflow:visible;background:transparent"><div class="fx-group-title"><h3>${title}</h3><span>${fxEsc(subtitle)}</span></div>${items.length?`<div class="fx-rate-grid">${items.map(fxCard).join('')}</div>`:`<div class="fx-placeholder">${fxEsc(err||(FX.loading?'Завантаження…':'Даних немає'))}</div>`}</section>`;
+}
+function fxRenderModalIfOpen(){
+  const dialog=$('dlg');if(!dialog?.open||dialog.dataset.mode!=='money')return;
+  const box=$('dc'),savedScroll=box.scrollTop,item=fxSelectedItem();
+  const graph= item?fxSelectedHistory(item):[];
+  const d=fxPercent(item),unit=item?.kind==='crypto'?'USD':'₴';
+  const fullNbu=item?.kind==='nbu'&&FX.history[`nbu:${item.code}`]?.length>1;
+  const weeklyNbu=item?.kind==='nbu'&&FX.week[item.code]?.length>1;
+  const duration=item?.kind==='nbu'?(fullNbu?'30 днів':weeklyNbu?'7 днів':'історія завантажується'):'7 днів';
+  const graphStatus='';
+  box.innerHTML=`<div class="fx-intro">Оберіть будь-яку валюту нижче, щоб переглянути її графік. Курси НБУ, довідковий ринковий курс і криптовалюти наведені окремо. Числові значення показуються лише за наявності даних від джерела.</div><div class="fx-feature"><div class="fx-feature-top"><div><h3>${item?fxEsc(item.name)+' ('+item.code+')':'Графік курсу'}</h3><p>${item?.kind==='nbu'?'Офіційний курс НБУ':item?.kind==='market'?'Орієнтовний середньоринковий курс':'Криптовалюта'} · ${duration}${graphStatus}</p></div><div><div class="fx-main-value">${item?fxPrice(item.price,unit):'—'}</div><span class="fx-change ${d.cls}">${d.txt}</span></div></div><div class="fx-feature-graph">${fxChart(graph)}</div><div class="fx-axis"><span>Початок періоду</span><span>Останні дані</span></div></div>`+
+    fxGroup('Офіційні курси НБУ',`У гривнях за 1 одиницю · ${FX.nbuDate||'останні дані'}`,FX.nbu,FX.errors.nbu)+
+    fxGroup('Орієнтовний ринковий курс',`У гривнях за 1 одиницю · ${FX.marketDate||'останні дані'}`,FX.market,FX.errors.market)+
+    fxGroup('Криптовалюти',FX.errors.crypto||'Ціна у USD · динаміка за 24 год, графік за 7 днів',FX.crypto,FX.errors.crypto)+
+    `<div class="fx-disclaimer">Джерела: <a href="https://bank.gov.ua/" target="_blank" rel="noopener">НБУ</a> (офіційні курси), <a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noopener">Currency API</a> (довідкові ринкові співвідношення, не готівкові курси купівлі/продажу), <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> (криптовалюти, із резервним джерелом). Відсоток зміни: НБУ — проти попередньої календарної дати, ринок — проти попереднього доступного спостереження, криптовалюти — 24 години, якщо джерело надає показник.</div>`;
+  /* Лише вибрана валюта завантажує 30-денну історію: не робимо 40 запитів одночасно. */
+  box.scrollTop=savedScroll;
+  if(item?.kind==='nbu')fxEnsureNbuHistory(item.code);
+}
+function fxPick(type,code){
+  if(!['nbu','market','crypto'].includes(type)||!(/^[A-Z0-9]{2,6}$/.test(code)))return;
+  FX.selectedType=type;FX.selectedCode=code;
+  const box=$('dc');const pos=box.scrollTop;
+  fxRenderModalIfOpen();box.scrollTop=pos;
+}
+async function fxEnsureNbuHistory(code){
+  const key='nbu:'+code;
+  if(FX.history[key]||FX.historyPending[key])return;
+  FX.historyPending[key]=true;
+  try{
+    const now=new Date(),start=new Date(Date.now()-30*864e5);
+    const a=await get(`https://bank.gov.ua/NBU_Exchange/exchange_site?start=${fxYmd(start)}&end=${fxYmd(now)}&valcode=${code.toLowerCase()}&sort=exchangedate&order=asc&json`);
+    if(!Array.isArray(a))throw Error('Немає історії');
+    const dateKey=row=>{
+      const m=String(row.exchangedate||'').match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+      return m?m[3]+m[2]+m[1]:String(row.exchangedate||'');
+    };
+    const values=a.slice().sort((l,r)=>dateKey(l).localeCompare(dateKey(r))).map(fxNormalizeNbu)
+      .filter(x=>x&&x.code===code).map(x=>x.price);
+    FX.history[key]=values.length>=3?values:[];
+  }catch(e){FX.history[key]=[];console.warn('FX history '+code,e)}
+  finally{delete FX.historyPending[key];fxRenderCompact();if(FX.selectedType==='nbu'&&FX.selectedCode===code)fxRenderModalIfOpen()}
+}
+function currencyModal(){
+  $('dt').textContent='Курси валют та криптовалют';
+  $('dl').style.display='none';$('df').style.display='none';
+  const box=$('dc');box.style.display='block';box.style.whiteSpace='normal';box.classList.add('fx-dialog-content');
+  $('dlg').dataset.mode='money';$('dlg').showModal();
+  fxRenderModalIfOpen();
+  if(!FX.loading&&(!FX.updated||Date.now()-FX.updated>300000))money();
+}
+$('dlg').addEventListener('close',()=>{$('dlg').dataset.mode='';$('dc').classList.remove('fx-dialog-content')});
+async function money(){
+  if(FX.loading)return;
+  FX.loading=true;fxRenderCompact();fxRenderModalIfOpen();
+  await Promise.allSettled([
+    fxLoadNbu(),
+    fxLoadMarket().catch(e=>{FX.errors.market='Ринкові дані тимчасово недоступні';console.warn('FX market',e);fxRenderModalIfOpen()}),
+    fxLoadCrypto()
+  ]);
+  FX.loading=false;FX.updated=Date.now();
+  fxRenderCompact();fxRenderModalIfOpen();
+}
+
+/* Сейсмоактивність: Leaflet + USGS */
+let qmap;
+async function quakes(){
+  if(typeof L==='undefined'){$('f-quake').textContent='Не завантажилась бібліотека карти (Leaflet).';return}
+  if(!qmap){
+    qmap=L.map('f-quake').setView([LAT,LON],5);
+    const esri='https://server.arcgisonline.com/ArcGIS/rest/services/';
+    L.tileLayer(esri+'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:12,attribution:'Esri, HERE, Garmin, © OpenStreetMap contributors'}).addTo(qmap);
+    L.tileLayer(esri+'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxZoom:12}).addTo(qmap);
+    L.circleMarker([LAT,LON],{radius:5,color:'#fff',weight:2,fillColor:'#fff',fillOpacity:1}).addTo(qmap).bindTooltip('Івано-Франківськ');
+    new ResizeObserver(()=>qmap.invalidateSize()).observe($('f-quake'));
+    qmap.quakes=L.layerGroup().addTo(qmap);
+  }
+  try{
+    const s=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
+    const j=await get(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=${LAT}&longitude=${LON}&maxradiuskm=1500&minmagnitude=2.5&starttime=${s}`);
+    qmap.quakes.clearLayers();
+    j.features.forEach(f=>{const[x,y]=f.geometry.coordinates,m=f.properties.mag;
+      L.circleMarker([y,x],{radius:3+m*2,color:'#ff7a1a',weight:1.5,fillColor:'#ff7a1a',fillOpacity:.45}).addTo(qmap.quakes)
+       .bindPopup(`<b>M${m}</b><br>${f.properties.place}<br>${new Date(f.properties.time).toLocaleString('uk-UA')}`)});
+  }catch(e){}
+}
+
+const refresh=()=>{weather();air();storms();moon();covid();war()};
+clock();setInterval(clock,1000);
+refresh();money();quakes();
+setInterval(refresh,10*60*1000);setInterval(money,5*60*1000);setInterval(quakes,15*60*1000);
+
+/* Five mobile screens, swipe from left or right, anchored tab bar. */
+const MOBILE_TABS = [{"label": "Головна", "icon": "<path d=\"m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z\"/><path d=\"M9 21v-8h6v8\"/>"}, {"label": "День", "icon": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 3v4M17 3v4M3 10h18\"/><circle cx=\"12\" cy=\"15\" r=\"2\"/>"}, {"label": "Транспорт", "icon": "<rect x=\"5\" y=\"3\" width=\"14\" height=\"16\" rx=\"3\"/><path d=\"M5 10h14M8 19l-2 3m10-3 2 3\"/><circle cx=\"9\" cy=\"15\" r=\"1\"/><circle cx=\"15\" cy=\"15\" r=\"1\"/>"}, {"label": "Тривоги", "icon": "<path d=\"m10 3-7 13h18L14 3a2 2 0 0 0-4 0z\"/><path d=\"M12 8v4m0 3v.1M4 21h16\"/>"}, {"label": "Еко", "icon": "<path d=\"M20 4c-7 0-16 3-16 12a5 5 0 0 0 5 5c9 0 12-9 11-17z\"/><path d=\"M5 19c4-6 7-8 12-11\"/>"}];
+let mobilePage=0;
+function mobileSetPage(n){
+  if(!Number.isInteger(n)||n<0||n>4||n===mobilePage)return;
+  mobilePage=n;
+  document.querySelectorAll('.mobile-screen').forEach(el=>{
+    const shown=Number(el.dataset.screen)===n;
+    el.classList.toggle('active-screen',shown);
+    el.setAttribute('aria-hidden',shown?'false':'true');
+  });
+  document.querySelectorAll('#bottom-nav button').forEach((b,i)=>{
+    b.setAttribute('aria-current',i===n?'page':'false');
+  });
+  if(n===0)fitHomePanel();
+  requestAnimationFrame(()=>{
+    if(typeof qmap!=='undefined'&&qmap&&n===4)qmap.invalidateSize();
+    if(typeof ttMap!=='undefined'&&ttMap&&n===2)ttMap.invalidateSize();
+  });
+}
+function fitHomePanel(){
+  const outer=$('home-page'),inside=$('home-scale');if(!outer||!inside)return;
+  inside.style.zoom='1';
+  const available=outer.clientHeight-10;
+  const realHeight=inside.scrollHeight;
+  const k=Math.max(.38,Math.min(1,available/Math.max(1,realHeight)));
+  inside.style.zoom=String(k);
+}
+$('bottom-nav').innerHTML=MOBILE_TABS.map((t,i)=>
+  `<button class="nav-item" type="button" aria-label="${t.label}" aria-current="${i===0?'page':'false'}" onclick="mobileSetPage(${i})"><svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg><span>${t.label}</span></button>`
+).join('');
+let mobileTouch=null;
+function gestureStart(e){
+  if($('dlg').open)return;
+  if(e.touches.length!==1)return;
+  const t=e.touches[0];mobileTouch={x:t.clientX,y:t.clientY};
+}
+function gestureEnd(e){
+  if(!mobileTouch||$('dlg').open)return;
+  const t=e.changedTouches[0],dx=t.clientX-mobileTouch.x,dy=t.clientY-mobileTouch.y;
+  mobileTouch=null;
+  if(Math.abs(dx)>58&&Math.abs(dx)>Math.abs(dy)*1.35)mobileSetPage(Math.max(0,Math.min(4,mobilePage+(dx<0?1:-1))));
+}
+document.addEventListener('touchstart',gestureStart,{passive:true});
+document.addEventListener('touchend',gestureEnd,{passive:true});
+window.addEventListener('resize',fitHomePanel);
+window.addEventListener('orientationchange',()=>setTimeout(fitHomePanel,150));
+setTimeout(fitHomePanel,100);
+setTimeout(fitHomePanel,1200);
+setInterval(fitHomePanel,30000);
+
+</script>
+</body>
+</html>
